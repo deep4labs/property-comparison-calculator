@@ -93,7 +93,7 @@ export default function AnalyzerView({
         </span>
         <div>
           <h1 className="font-display text-2xl font-bold text-navy-900">
-            Agyan360 AI प्रॉपर्टी इंटेलिजेंस और जोखिम विश्लेषक
+            अGyan360 AI प्रॉपर्टी इंटेलिजेंस और जोखिम विश्लेषक
           </h1>
           <p className="text-sm text-slate-500">
             लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच — आसान हिंदी में
@@ -342,10 +342,10 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
           type="button"
           className="btn-secondary"
           onClick={async () => {
-            const text = `Agyan360 AI Property Analysis — ${an.project_name || an.locality || an.city}\n${an.locality_profile.summary}`;
+            const text = `अGyan360 AI Property Analysis — ${an.project_name || an.locality || an.city}\n${an.locality_profile.summary}`;
             try {
               if (navigator.share) {
-                await navigator.share({ title: 'Agyan360 Analysis', text });
+                await navigator.share({ title: 'अGyan360 Analysis', text });
               } else {
                 await navigator.clipboard.writeText(text);
                 setShared(true);
