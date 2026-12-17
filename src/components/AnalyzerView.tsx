@@ -34,6 +34,31 @@ function speechText(value: unknown): string {
   return '';
 }
 
+
+function comparisonSpeechText(report: ComparisonReport, language: 'hi' | 'en'): string {
+  const isHindi = language === 'hi';
+  const parts: string[] = [];
+  parts.push(isHindi
+    ? `नमस्कार। अब हम ${report.a_name} और ${report.b_name} की तुलना क्रम से सुनेंगे। पहले हर बिंदु पर पहली प्रॉपर्टी, फिर दूसरी प्रॉपर्टी की जानकारी बताएँगे।`
+    : `Let's compare ${report.a_name} and ${report.b_name} step by step. For each point, I'll describe the first property, then the second.`);
+  report.factors.forEach((factor, index) => {
+    parts.push(isHindi
+      ? `बिंदु ${index + 1}। ${factor.factor}। पहले ${report.a_name}। ${factor.a}। अब ${report.b_name}। ${factor.b}। ${factor.better === 'a' ? `इस बिंदु पर ${report.a_name} बेहतर दिखता है।` : factor.better === 'b' ? `इस बिंदु पर ${report.b_name} बेहतर दिखता है।` : factor.better === 'equal' ? 'दोनों लगभग समान हैं।' : 'इस बिंदु पर स्पष्ट निष्कर्ष के लिए पर्याप्त जानकारी नहीं है।'}`
+      : `Point ${index + 1}: ${factor.factor}. First, ${report.a_name}: ${factor.a}. Next, ${report.b_name}: ${factor.b}. ${factor.better === 'a' ? `${report.a_name} appears better on this point.` : factor.better === 'b' ? `${report.b_name} appears better on this point.` : factor.better === 'equal' ? 'They appear similar on this point.' : 'There is not enough information for a clear conclusion on this point.'}`);
+  });
+  parts.push(isHindi ? 'अब विश्लेषक की समग्र राय सुनिए।' : 'Now, the analyst’s overall view.');
+  parts.push(isHindi ? `बेहतर सत्यापित बुनियादी स्थिति: ${report.verdict.better_verified_fundamentals}` : `Better verified fundamentals: ${report.verdict.better_verified_fundamentals}`);
+  parts.push(isHindi ? `कानूनी और रजिस्ट्री जोखिम: ${report.verdict.greater_legal_registry_risk}` : `Legal and registry risk: ${report.verdict.greater_legal_registry_risk}`);
+  parts.push(isHindi ? `बुनियादी सुविधाएँ: ${report.verdict.better_infrastructure}` : `Infrastructure: ${report.verdict.better_infrastructure}`);
+  parts.push(isHindi ? `दर्ज चिंताएँ: ${report.verdict.more_documented_concerns}` : `Documented concerns: ${report.verdict.more_documented_concerns}`);
+  if (report.red_flags_a.length) parts.push(isHindi ? `${report.a_name} के खतरे के संकेत: ${report.red_flags_a.join('। ')}` : `Red flags for ${report.a_name}: ${report.red_flags_a.join('. ')}`);
+  if (report.red_flags_b.length) parts.push(isHindi ? `${report.b_name} के खतरे के संकेत: ${report.red_flags_b.join('। ')}` : `Red flags for ${report.b_name}: ${report.red_flags_b.join('. ')}`);
+  if (report.verdict.missing_information.length) parts.push(isHindi ? `अभी उपलब्ध नहीं जानकारी: ${report.verdict.missing_information.join('। ')}` : `Missing information: ${report.verdict.missing_information.join('. ')}`);
+  if (report.verdict.verify_before_paying.length) parts.push(isHindi ? `बुकिंग या भुगतान से पहले ये जाँचें: ${report.verdict.verify_before_paying.join('। ')}` : `Verify these before booking or payment: ${report.verdict.verify_before_paying.join('. ')}`);
+  parts.push(isHindi ? `अंतिम सावधानी: ${report.final_caution}` : `Final caution: ${report.final_caution}`);
+  return parts.join(' ');
+}
+
 const DISCLAIMER_HI =
   'यह AI रिपोर्ट उपलब्ध सार्वजनिक जानकारी पर आधारित प्रारंभिक रिसर्च है। यह कानूनी जाँच, टाइटल सर्च, आधिकारिक रजिस्ट्री पुष्टि या स्वतंत्र प्रॉपर्टी निरीक्षण का विकल्प नहीं है। खरीदारी से पहले संबंधित प्राधिकरण, वकील और आधिकारिक रिकॉर्ड से पुष्टि करें।';
 
@@ -438,7 +463,20 @@ function AnalysisResult({ a: an, language }: { a: PropertyAnalysis; language: 'h
 
 function ComparisonResult({ r, language }: { r: ComparisonReport; language: 'hi' | 'en' }) {
   const [speaking, setSpeaking] = useState(false);
-  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(speechText(r)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
+  const speak = () => {
+    if (!('speechSynthesis' in window)) return;
+    if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(comparisonSpeechText(r, language));
+    const targetLang = language === 'en' ? 'en-IN' : 'hi-IN';
+    const voices = window.speechSynthesis.getVoices();
+    const matching = voices.filter((voice) => voice.lang.toLowerCase().startsWith(language === 'en' ? 'en' : 'hi'));
+    const preferred = matching.find((voice) => /female|woman|lekha|swara|aditi|heera|priya|neerja|google.*hindi/i.test(voice.name)) || matching.find((voice) => /female|woman/i.test(voice.name)) || voices.find((voice) => voice.lang.toLowerCase() === targetLang.toLowerCase());
+    if (preferred) u.voice = preferred;
+    u.lang = targetLang; u.rate = 0.86; u.pitch = 1.08; u.volume = 1;
+    u.onend = () => setSpeaking(false); u.onerror = () => setSpeaking(false);
+    setSpeaking(true); window.speechSynthesis.speak(u);
+  };
   return (
     <section className="animate-fade-in-up">
       <div className="no-print mb-3"><button type="button" className="btn-secondary" onClick={speak}>{speaking ? "Stop audio" : "Listen to comparison / तुलना सुनें"}</button></div>
