@@ -1,5 +1,5 @@
 import { formatCurrency, formatPct } from '@/lib/format';
-import { areaLabel, type ScoredProperty } from '@/lib/calculations';
+import { areaLabel, computeMetrics, type ScoredProperty } from '@/lib/calculations';
 import type { Property } from '@/types';
 
 // Opens a print dialog pre-filled with a branded Agyan360 comparison report.
