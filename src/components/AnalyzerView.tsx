@@ -93,7 +93,7 @@ export default function AnalyzerView({
         </span>
         <div>
           <h1 className="font-display text-2xl font-bold text-navy-900">
-            अGyan360 AI Property Intelligence &amp; Risk Analyzer
+            Agyan360 AI Property Intelligence &amp; Risk Analyzer
           </h1>
           <p className="text-sm text-slate-500">
             लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच — आसान हिंदी में
