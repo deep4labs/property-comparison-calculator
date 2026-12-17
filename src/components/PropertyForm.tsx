@@ -22,7 +22,22 @@ interface Props {
 }
 
 export default function PropertyForm({ initial, onSave, onCancel }: Props) {
-  const [form, setForm] = useState<Property>(initial ?? emptyProperty());
+  const [form, setForm] = useState<Property>(() => {
+    const defaults = emptyProperty();
+    if (!initial) return defaults;
+    const location = initial.location || initial.locality || initial.address || '';
+    return {
+      ...defaults,
+      ...initial,
+      location,
+      city: initial.city || '',
+      locality: initial.locality || location,
+      projectName: initial.projectName || initial.name || '',
+      builderName: initial.builderName || '',
+      facilities: Array.isArray(initial.facilities) ? initial.facilities : [],
+      imageUrls: Array.isArray(initial.imageUrls) ? initial.imageUrls : [],
+    };
+  });
   const [imageUrl, setImageUrl] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
