@@ -274,7 +274,9 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (cached?.analysis) {
       return new Response(
-        JSON.stringify({ ...cached.analysis, data_basis: 'cached', cached_at: cached.created_at }),
+        JSON.stringify(isCompare
+          ? { comparison: cached.analysis, data_basis: 'cached', cached_at: cached.created_at }
+          : { analysis: cached.analysis, data_basis: 'cached', cached_at: cached.created_at }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -285,7 +287,7 @@ Deno.serve(async (req: Request) => {
       await supabase
         .from('locality_analysis_cache')
         .upsert({ query_key: queryKey, analysis: aiResult }, { onConflict: 'query_key' });
-      return new Response(JSON.stringify(aiResult), {
+      return new Response(JSON.stringify(isCompare ? { comparison: aiResult } : { analysis: aiResult }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
