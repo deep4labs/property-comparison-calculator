@@ -1,0 +1,4 @@
+project_id = "agyan360"
+
+[functions.analyze-property]
+verify_jwt = false
