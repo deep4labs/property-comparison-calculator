@@ -166,7 +166,7 @@ export default function AnalyzerView({
             <select className="field-input" value={singleId} onChange={(e) => setSingleId(e.target.value)}>
               {properties.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {nameOf(p.id)} — {p.city || 'शहर दर्ज नहीं'}
+                  {nameOf(p.id)} — {p.city?.trim() || p.locality?.trim() || p.location?.trim() || p.address?.trim() || 'लोकेशन दर्ज नहीं'}
                 </option>
               ))}
             </select>
