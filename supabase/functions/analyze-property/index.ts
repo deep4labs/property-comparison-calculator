@@ -186,7 +186,7 @@ function isValidComparison(data: unknown): boolean {
   );
 }
 
-const GEMINI_MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.6-flash';
+const GEMINI_MODEL = 'gemini-3.8-flash';
 
 async function callGemini(system: string, user: string): Promise<unknown> {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
@@ -252,7 +252,7 @@ Deno.serve(async (req: Request) => {
 
     const bytes = await crypto.subtle.digest(
       'SHA-256',
-      new TextEncoder().encode(JSON.stringify({ ...input, language: lang }).toLowerCase())
+      new TextEncoder().encode(JSON.stringify({ cacheSchema: 2, ...input, language: lang }).toLowerCase())
     );
     const queryKey = Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, '0')).join('');
     const headers = { ...corsHeaders, 'Content-Type': 'application/json' };
@@ -271,7 +271,9 @@ Deno.serve(async (req: Request) => {
       .eq('query_key', queryKey)
       .maybeSingle();
     // Reuse results for 30 days.
-    if (cached?.analysis && Date.now() - Date.parse(cached.created_at) < 30 * 86400000) {
+    const cachedResultIsValid = cached?.analysis &&
+      (isCompare ? isValidComparison(cached.analysis) : isValidAnalysis(cached.analysis));
+    if (cachedResultIsValid && Date.now() - Date.parse(cached.created_at) < 30 * 86400000) {
       return new Response(
         JSON.stringify(isCompare
           ? { comparison: cached.analysis, data_basis: 'cached', cached_at: cached.created_at }
