@@ -1,4 +1,5 @@
 import type { ComparisonReport, PropertyAnalysis } from '@/lib/analyzerTypes';
+import { buildStaticAnalysis } from '@/lib/localityKnowledge';
 import type { Property } from '@/types';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-property`;
@@ -57,6 +58,7 @@ async function post(body: unknown): Promise<RawResponse> {
     throw new Error(`Server returned an unreadable response (${res.status})`);
   }
   if (!res.ok) {
+    if (json.code === 'AI_UNAVAILABLE') return json;
     throw new Error(json.error || `Request failed (${res.status})`);
   }
   return json;
@@ -67,6 +69,7 @@ export async function analyzeProperty(
   language: 'hi' | 'en'
 ): Promise<PropertyAnalysis> {
   const json = await post({ mode: 'single', language, ...input });
+  if (json.code === 'AI_UNAVAILABLE') return buildStaticAnalysis(input);
   if (!json.analysis) throw new Error('Unexpected response from analysis service');
   return json.analysis;
 }
@@ -92,6 +95,7 @@ export async function compareProperties(
     areaB: b.area,
     areaUnitB: b.areaUnit,
   });
+  if (json.error) throw new Error(json.error);
   if (!json.comparison) throw new Error('Unexpected response from comparison service');
   return json.comparison;
 }

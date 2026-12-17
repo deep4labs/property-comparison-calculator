@@ -16,7 +16,23 @@ const HERO_IMG =
 
 export default function App() {
   const [properties, setProperties] = useState<Property[]>(() => loadProperties());
-  const [view, setView] = useState<View>('home');
+  const [view, setViewState] = useState<View>('home');
+  // One history entry above Home, so the phone's Back button returns to Home.
+  const setView = (v: View) => {
+    if (v === 'home') {
+      if (window.history.state?.view) window.history.back();
+    } else if (window.history.state?.view) {
+      window.history.replaceState({ view: v }, '');
+    } else {
+      window.history.pushState({ view: v }, '');
+    }
+    setViewState(v);
+  };
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => setViewState(e.state?.view ?? 'home');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [editing, setEditing] = useState<Property | null>(null);
   const [viewing, setViewing] = useState<Property | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -97,7 +113,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="no-print">
+      <main>
         {view === 'home' && (
           <HomeScreen
             properties={properties}
@@ -239,7 +255,7 @@ function HomeScreen({
           </span>
           <span>
             <span className="block font-display text-sm font-bold text-navy-900">
-              अGyan360 AI Property Intelligence &amp; Risk Analyzer
+              Agyan360 AI Property Intelligence &amp; Risk Analyzer
             </span>
             <span className="block text-xs text-gold-900/80">
               लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच करें

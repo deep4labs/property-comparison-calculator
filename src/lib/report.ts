@@ -10,7 +10,10 @@ export function generateReport(
   best: Property | undefined
 ): void {
   const win = window.open('', '_blank', 'width=900,height=700');
-  if (!win) return;
+  if (!win) {
+    window.alert('Please allow pop-ups to open the PDF report.');
+    return;
+  }
   const date = new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'long',
@@ -30,7 +33,7 @@ export function generateReport(
         <tr><th>Total Price</th><td>${formatCurrency(p.price)}</td></tr>
         <tr><th>Area</th><td>${areaLabel(p)}</td></tr>
         <tr><th>Price / sq.ft.</th><td>${formatCurrency(m.pricePerSqft)}</td></tr>
-        <tr><th>Bedrooms / Bathrooms</th><td>${p.bedrooms} BHK / ${p.bathrooms} Bath</td></tr>
+        <tr><th>Bedrooms / Bathrooms</th><td>${p.type === 'Plot' ? '—' : `${p.bedrooms} BHK / ${p.bathrooms} Bath`}</td></tr>
         <tr><th>Floor</th><td>${esc(p.floor || '—')} of ${p.totalFloors || '—'}</td></tr>
         <tr><th>Property Age</th><td>${p.ageYears} years</td></tr>
         <tr><th>Parking</th><td>${p.parking ? 'Available' : 'Not available'}</td></tr>

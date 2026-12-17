@@ -223,7 +223,7 @@ export function buildStaticAnalysis(input: {
     locality_profile: {
       summary: kb?.summary ?? 'Information not independently verified.',
       demographics: 'सामान्य जानकारी — विश्वसनीय आँकड़े उपलब्ध नहीं, कृपया आधिकारिक जनगणना देखें।',
-      employment: kb ? `${kb.summary}` : 'Information not independently verified.',
+      employment: 'Information not independently verified.',
       schools: 'Information not independently verified.',
       hospitals: 'Information not independently verified.',
       shopping: 'Information not independently verified.',
@@ -239,13 +239,13 @@ export function buildStaticAnalysis(input: {
     merits: (kb?.merits ?? []).map((m) => ({
       point: m,
       category: 'Locality',
-      info_date: new Date().toISOString().slice(0, 10),
+      info_date: '',
       source: 'General knowledge (not independently verified)',
     })),
     demerits: (kb?.demerits ?? []).map((d) => ({
       point: d,
       category: 'Locality',
-      info_date: new Date().toISOString().slice(0, 10),
+      info_date: '',
       source: 'General knowledge (not independently verified)',
     })),
     registry_legal: {

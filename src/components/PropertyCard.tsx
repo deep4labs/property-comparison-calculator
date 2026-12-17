@@ -75,7 +75,7 @@ export default function PropertyCard({ property: p, index, onEdit, onDelete, onV
             <p className="font-display font-bold text-navy-900">{formatCurrency(p.price, true)}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Per {p.areaUnit}</p>
+            <p className="text-xs text-slate-500">Per sq.ft.</p>
             <p className="font-display font-bold text-gold-700">{formatCurrency(m.pricePerSqft)}</p>
           </div>
         </div>

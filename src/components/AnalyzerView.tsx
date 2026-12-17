@@ -83,7 +83,7 @@ export default function AnalyzerView({
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
-      <button type="button" onClick={onBack} className="btn-secondary !py-2 text-sm mb-5">
+      <button type="button" onClick={onBack} className="no-print btn-secondary !py-2 text-sm mb-5">
         Back to Home
       </button>
 
@@ -93,7 +93,7 @@ export default function AnalyzerView({
         </span>
         <div>
           <h1 className="font-display text-2xl font-bold text-navy-900">
-            अGyan360 AI Property Intelligence &amp; Risk Analyzer
+            Agyan360 AI Property Intelligence &amp; Risk Analyzer
           </h1>
           <p className="text-sm text-slate-500">
             लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच — आसान हिंदी में
@@ -108,7 +108,7 @@ export default function AnalyzerView({
         </p>
       </div>
 
-      <section className="card mb-6 p-5">
+      <section className="no-print card mb-6 p-5">
         <h2 className="font-display text-base font-bold text-navy-900 mb-3">What to analyze</h2>
         <div className="mb-4 flex gap-2">
           {(['single', 'compare'] as Mode[]).map((m) => (
@@ -334,7 +334,7 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
         </p>
       </Section>
 
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="no-print mt-6 flex flex-wrap gap-3">
         <button type="button" className="btn-primary" onClick={() => window.print()}>
           <FileDown size={18} /> Download / Print Report
         </button>
@@ -450,7 +450,7 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
         </p>
       </Section>
 
-      <div className="mt-6">
+      <div className="no-print mt-6">
         <button type="button" className="btn-primary" onClick={() => window.print()}>
           <FileDown size={18} /> Download / Print Report
         </button>
@@ -567,7 +567,7 @@ function SourceList({ sources }: { sources: SourceRef[] }) {
             </span>
           </p>
           <a
-            href={s.url}
+            href={/^https?:\/\//i.test(s.url) ? s.url : undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1 inline-flex items-center gap-1 text-xs text-blue-600 hover:underline break-all"
@@ -598,7 +598,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
           className={`text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
-      {open && <div className="px-4 pb-4">{children}</div>}
+      <div className={`px-4 pb-4 ${open ? '' : 'hidden print:block'}`}>{children}</div>
     </div>
   );
 }

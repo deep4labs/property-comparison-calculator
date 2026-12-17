@@ -84,7 +84,7 @@ Produce a JSON object with exactly this shape:
   "city": "...", "locality": "...", "project_name": "...", "builder_name": "...",
   "data_basis": "live_ai_research" | "static_locality_knowledge" | "insufficient_input",
   "insufficient_data_reason": "only if data_basis=insufficient_input",
-  "locality": { "summary", "demographics", "employment", "schools", "hospitals", "shopping",
+  "locality_profile": { "summary", "demographics", "employment", "schools", "hospitals", "shopping",
     "transport", "metro_connectivity", "utilities", "pollution_traffic", "waterlogging",
     "social_infrastructure", "verified_vs_estimates_note" },
   "merits": [{ "point", "category", "info_date", "source" }],
@@ -162,8 +162,8 @@ function isValidAnalysis(data: unknown): boolean {
   if (typeof data !== 'object' || data === null) return false;
   const d = data as Record<string, unknown>;
   return (
-    typeof d.locality === 'object' &&
-    d.locality !== null &&
+    typeof d.locality_profile === 'object' &&
+    d.locality_profile !== null &&
     typeof d.registry_legal === 'object' &&
     d.registry_legal !== null &&
     typeof d.risk_scores === 'object' &&
@@ -186,7 +186,7 @@ function isValidComparison(data: unknown): boolean {
   );
 }
 
-const GEMINI_MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-2.0-flash';
+const GEMINI_MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.6-flash';
 
 async function callGemini(system: string, user: string): Promise<unknown> {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
@@ -222,6 +222,24 @@ async function callGemini(system: string, user: string): Promise<unknown> {
   return JSON.parse(text);
 }
 
+const hits = new Map<string, number[]>();
+
+// No live search here, so never present output as researched or verified.
+function clean(data: unknown) {
+  const a = data as Record<string, any>;
+  a.data_basis = 'static_locality_knowledge';
+  a.sources = [];
+  a.registry_legal.registry_verified = false;
+  if (!Array.isArray(a.registry_legal.restrictions)) a.registry_legal.restrictions = [];
+  for (const k of ['red_flags', 'documents_to_verify', 'questions_for_builder']) {
+    if (!Array.isArray(a[k])) a[k] = [];
+  }
+  a.builder_background ??= {};
+  for (const k of ['locality', 'legal_registry', 'builder', 'construction_possession', 'infrastructure', 'investment_resale']) {
+    a.risk_scores[k] ??= { score: null, confidence: 'Low', reason: 'Insufficient data' };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 200, headers: corsHeaders });
@@ -232,34 +250,14 @@ Deno.serve(async (req: Request) => {
     const isCompare = input.mode === 'compare';
     const lang = input.language === 'en' ? 'en' : 'hi';
 
-    // Normalize key: city+locality+project+builder+RERA, for cache lookup and storage.
-    const norm = (s: string) => (s || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    const queryKey = isCompare
-      ? [
-          norm(input.city),
-          norm(input.locality),
-          norm(input.projectName),
-          norm(input.builderName),
-          norm(input.reraNumber),
-          norm(input.cityB),
-          norm(input.localityB),
-          norm(input.projectNameB),
-          norm(input.builderNameB),
-          norm(input.reraNumberB),
-          `cmp:${lang}`,
-        ]
-          .filter(Boolean)
-          .join('|')
-      : [
-          norm(input.city),
-          norm(input.locality),
-          norm(input.projectName),
-          norm(input.builderName),
-          norm(input.reraNumber),
-          lang,
-        ]
-          .filter(Boolean)
-          .join('|');
+    const bytes = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(JSON.stringify({ ...input, language: lang }).toLowerCase())
+    );
+    const queryKey = Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, '0')).join('');
+    const headers = { ...corsHeaders, 'Content-Type': 'application/json' };
+    const respond = (result: unknown) =>
+      new Response(JSON.stringify(isCompare ? { comparison: result } : { analysis: result }), { headers });
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -272,22 +270,27 @@ Deno.serve(async (req: Request) => {
       .select('analysis, created_at')
       .eq('query_key', queryKey)
       .maybeSingle();
-    if (cached?.analysis) {
-      return new Response(
-        JSON.stringify({ ...cached.analysis, data_basis: 'cached', cached_at: cached.created_at }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // Reuse results for 30 days.
+    if (cached?.analysis && Date.now() - Date.parse(cached.created_at) < 30 * 86400000) {
+      return respond(cached.analysis);
     }
+
+    // Best-effort limit per IP (per running instance).
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || 'unknown';
+    const recent = (hits.get(ip) || []).filter((t) => Date.now() - t < 600000);
+    if (recent.length >= 10) {
+      return new Response(JSON.stringify({ error: 'Too many requests. Try again in 10 minutes.' }), { status: 429, headers });
+    }
+    hits.set(ip, [...recent, Date.now()]);
 
     const aiResult = await callGemini(SYSTEM_PROMPT, userPrompt(input, isCompare));
 
     if (aiResult && (isCompare ? isValidComparison(aiResult) : isValidAnalysis(aiResult))) {
+      if (!isCompare) clean(aiResult);
       await supabase
         .from('locality_analysis_cache')
-        .upsert({ query_key: queryKey, analysis: aiResult }, { onConflict: 'query_key' });
-      return new Response(JSON.stringify(aiResult), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+        .upsert({ query_key: queryKey, analysis: aiResult, created_at: new Date().toISOString() }, { onConflict: 'query_key' });
+      return respond(aiResult);
     }
 
     // No AI provider configured, or provider returned unusable output.

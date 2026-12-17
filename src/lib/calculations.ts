@@ -154,11 +154,9 @@ export function scoreProperties(
     } else {
       const min = Math.min(...values);
       const max = Math.max(...values);
-      const range = max - min;
       best = values.map((v) => {
-        if (range === 0) return 50;
-        const t = (v - min) / range;
-        return HIGHER_IS_BETTER.has(key) ? t * 100 : (1 - t) * 100;
+        if (HIGHER_IS_BETTER.has(key)) return max > 0 ? (v / max) * 100 : 0;
+        return v > 0 ? (min / v) * 100 : 100;
       });
     }
     best.forEach((s, i) => {

@@ -47,7 +47,7 @@ export default function PropertyDetail({ property: p, onBack }: { property: Prop
         <h2 className="font-display text-base font-bold text-navy-900 mb-3">Cost Summary (estimates)</h2>
         <dl className="space-y-2 text-sm">
           <Line label="Total Price" value={formatCurrency(p.price)} />
-          <Line label={`Price per ${p.areaUnit}`} value={formatCurrency(m.pricePerSqft)} />
+          <Line label="Price per sq.ft." value={formatCurrency(m.pricePerSqft)} />
           <Line label={`Registration (${p.registrationPct}%)`} value={formatCurrency(m.registrationAmt)} />
           <Line label={`Stamp Duty (${p.stampDutyPct}%)`} value={formatCurrency(m.stampDutyAmt)} />
           <Line label="Brokerage" value={formatCurrency(p.brokerage)} />

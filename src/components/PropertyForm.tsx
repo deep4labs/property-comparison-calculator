@@ -29,11 +29,6 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
   const set = <K extends keyof Property>(key: K, value: Property[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const num = (v: string): number => {
-    const n = parseFloat(v);
-    return isNaN(n) ? 0 : n;
-  };
-
   const toggleFacility = (label: string) => {
     setForm((f) => ({
       ...f,
@@ -64,7 +59,12 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
     if (!form.area || form.area <= 0) errs.area = 'Enter a valid area';
     if (form.downPayment > form.price)
       errs.downPayment = 'Down payment cannot exceed the total price';
+    if (form.price > form.downPayment) {
+      if (form.interestRate <= 0) errs.interestRate = 'Enter the interest rate';
+      if (form.tenureYears <= 0) errs.tenureYears = 'Enter the loan tenure';
+    }
     setErrors(errs);
+    if (Object.keys(errs).length > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
     if (Object.keys(errs).length > 0) return;
     onSave(form);
   };
@@ -134,25 +134,25 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Total Price (₹)" error={errors.price} required>
-            <input
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               className="field-input"
-              value={form.price || ''}
-              onChange={(e) => set('price', num(e.target.value))}
+              value={form.price}
+              onValue={(v) => set('price', v)}
               placeholder="e.g. 6500000"
             />
           </Field>
           <Field label="Area" error={errors.area} required>
             <div className="flex gap-2">
-              <input
+              <NumberInput
                 type="number"
                 inputMode="decimal"
                 min="0"
                 className="field-input"
-                value={form.area || ''}
-                onChange={(e) => set('area', num(e.target.value))}
+                value={form.area}
+              onValue={(v) => set('area', v)}
                 placeholder="e.g. 1200"
               />
               <select
@@ -176,23 +176,23 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
         </legend>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Bedrooms">
-            <input
+            <NumberInput
               type="number"
               inputMode="numeric"
               min="0"
               className="field-input"
-              value={form.bedrooms || ''}
-              onChange={(e) => set('bedrooms', num(e.target.value))}
+              value={form.bedrooms}
+              onValue={(v) => set('bedrooms', v)}
             />
           </Field>
           <Field label="Bathrooms">
-            <input
+            <NumberInput
               type="number"
               inputMode="numeric"
               min="0"
               className="field-input"
-              value={form.bathrooms || ''}
-              onChange={(e) => set('bathrooms', num(e.target.value))}
+              value={form.bathrooms}
+              onValue={(v) => set('bathrooms', v)}
             />
           </Field>
           <Field label="Floor (e.g. 3 or G)">
@@ -204,23 +204,23 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
             />
           </Field>
           <Field label="Total Floors">
-            <input
+            <NumberInput
               type="number"
               inputMode="numeric"
               min="0"
               className="field-input"
-              value={form.totalFloors || ''}
-              onChange={(e) => set('totalFloors', num(e.target.value))}
+              value={form.totalFloors}
+              onValue={(v) => set('totalFloors', v)}
             />
           </Field>
           <Field label="Property Age (years)">
-            <input
+            <NumberInput
               type="number"
               inputMode="numeric"
               min="0"
               className="field-input"
-              value={form.ageYears || ''}
-              onChange={(e) => set('ageYears', num(e.target.value))}
+              value={form.ageYears}
+              onValue={(v) => set('ageYears', v)}
             />
           </Field>
           <Field label="Road Width">
@@ -274,86 +274,86 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
         </legend>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Down Payment (₹)" error={errors.downPayment}>
-            <input
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               className="field-input"
-              value={form.downPayment || ''}
-              onChange={(e) => set('downPayment', num(e.target.value))}
+              value={form.downPayment}
+              onValue={(v) => set('downPayment', v)}
             />
           </Field>
-          <Field label="Interest Rate (% p.a.)">
-            <input
+          <Field label="Interest Rate (% p.a.)" error={errors.interestRate}>
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               step="0.05"
               className="field-input"
-              value={form.interestRate || ''}
-              onChange={(e) => set('interestRate', num(e.target.value))}
+              value={form.interestRate}
+              onValue={(v) => set('interestRate', v)}
             />
           </Field>
-          <Field label="Loan Tenure (years)">
-            <input
+          <Field label="Loan Tenure (years)" error={errors.tenureYears}>
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               className="field-input"
-              value={form.tenureYears || ''}
-              onChange={(e) => set('tenureYears', num(e.target.value))}
+              value={form.tenureYears}
+              onValue={(v) => set('tenureYears', v)}
             />
           </Field>
           <Field label="Registration Charges (%)">
-            <input
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               step="0.1"
               className="field-input"
-              value={form.registrationPct || ''}
-              onChange={(e) => set('registrationPct', num(e.target.value))}
+              value={form.registrationPct}
+              onValue={(v) => set('registrationPct', v)}
             />
           </Field>
           <Field label="Stamp Duty (%)">
-            <input
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               step="0.1"
               className="field-input"
-              value={form.stampDutyPct || ''}
-              onChange={(e) => set('stampDutyPct', num(e.target.value))}
+              value={form.stampDutyPct}
+              onValue={(v) => set('stampDutyPct', v)}
             />
           </Field>
           <Field label="Brokerage (₹)">
-            <input
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               className="field-input"
-              value={form.brokerage || ''}
-              onChange={(e) => set('brokerage', num(e.target.value))}
+              value={form.brokerage}
+              onValue={(v) => set('brokerage', v)}
             />
           </Field>
           <Field label="Other Expenses (₹)">
-            <input
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               className="field-input"
-              value={form.otherExpenses || ''}
-              onChange={(e) => set('otherExpenses', num(e.target.value))}
+              value={form.otherExpenses}
+              onValue={(v) => set('otherExpenses', v)}
             />
           </Field>
           <Field label="Expected Monthly Rent (₹)">
-            <input
+            <NumberInput
               type="number"
               inputMode="decimal"
               min="0"
               className="field-input"
-              value={form.monthlyRent || ''}
-              onChange={(e) => set('monthlyRent', num(e.target.value))}
+              value={form.monthlyRent}
+              onValue={(v) => set('monthlyRent', v)}
             />
           </Field>
         </div>
@@ -508,6 +508,23 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
         </button>
       </div>
     </form>
+  );
+}
+
+// Keeps the typed text, so values such as 0.5 can be entered.
+function NumberInput({ value, onValue, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value'> & { value: number; onValue: (v: number) => void }) {
+  const [text, setText] = useState(value ? String(value) : '');
+  return (
+    <input
+      {...props}
+      value={text}
+      onChange={(e) => {
+        const n = parseFloat(e.target.value);
+        if (n < 0) return;
+        setText(e.target.value);
+        onValue(isNaN(n) ? 0 : n);
+      }}
+    />
   );
 }
 

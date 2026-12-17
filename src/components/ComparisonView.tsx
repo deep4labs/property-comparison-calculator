@@ -234,7 +234,7 @@ export default function ComparisonView({ properties, onBack, onReset, onAnalyzer
         <button type="button" className="btn-secondary" onClick={onAnalyzer}>
           <BrainCircuit size={18} /> AI Risk Analyzer
         </button>
-        <button type="button" className="btn-danger" onClick={onReset}>
+        <button type="button" className="btn-danger" onClick={() => { if (window.confirm('Remove all saved properties?')) onReset(); }}>
           <RotateCcw size={18} /> Reset Comparison
         </button>
       </div>
