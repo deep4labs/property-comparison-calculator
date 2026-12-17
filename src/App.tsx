@@ -53,10 +53,10 @@ export default function App() {
   };
 
   const shareApp = async () => {
-    const text = 'Agyan360 Property Comparison Calculator — Compare Properties. Calculate Value. Make Better Decisions.';
+    const text = 'अGyan360 Property Comparison Calculator — Compare Properties. Calculate Value. Make Better Decisions.';
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Agyan360', text, url: window.location.href });
+        await navigator.share({ title: 'अGyan360', text, url: window.location.href });
       } else {
         await navigator.clipboard.writeText(`${text} ${window.location.href}`);
         setShared(true);
@@ -78,7 +78,7 @@ export default function App() {
             aria-label="Go to home"
           >
             <p className="font-display text-xl font-extrabold tracking-tight text-white">
-              Agyan<span className="text-gold-400">360</span>
+              अGyan<span className="text-gold-400">360</span>
             </p>
             <p className="text-[11px] uppercase tracking-widest text-navy-200">
               Property Comparison Calculator
@@ -145,7 +145,7 @@ export default function App() {
 
       <footer className="no-print border-t border-slate-200 bg-white py-6 text-center">
         <p className="font-display text-sm font-bold text-navy-900">
-          Agyan<span className="text-gold-600">360</span>
+          अGyan<span className="text-gold-600">360</span>
         </p>
         <p className="mx-auto mt-1 max-w-md px-4 text-xs text-slate-500">
           Compare Properties. Calculate Value. Make Better Decisions.
@@ -198,7 +198,7 @@ function HomeScreen({
         />
         <div className="relative bg-gradient-to-r from-navy-900/90 via-navy-800/80 to-navy-800/40 p-6 sm:p-10">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">
-            Agyan360
+            अGyan360
           </p>
           <h1 className="mt-2 max-w-md font-display text-2xl font-extrabold leading-tight text-white sm:text-4xl">
             Compare Properties. Calculate Value. Make Better Decisions.
