@@ -21,8 +21,8 @@ export interface AnalyzerInput {
 
 export function inputFromProperty(p: Property): AnalyzerInput {
   return {
-    city: p.city,
-    locality: p.locality || p.location,
+    city: p.city || p.location || p.address,
+    locality: p.locality || p.location || p.address,
     projectName: p.projectName || p.name,
     builderName: p.builderName,
     reraNumber: p.reraNumber,
