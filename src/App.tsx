@@ -37,6 +37,7 @@ export default function App() {
   const [viewing, setViewing] = useState<Property | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [shared, setShared] = useState(false);
+  const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
     saveProperties(properties);
@@ -46,24 +47,27 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, [view]);
 
+  const persist = (next: Property[]) => {
+    setProperties(next);
+    setStorageError(!saveProperties(next));
+  };
+
   const upsert = (p: Property) => {
-    setProperties((list) => {
-      const i = list.findIndex((x) => x.id === p.id);
-      if (i === -1) return [...list, p];
-      const copy = [...list];
-      copy[i] = p;
-      return copy;
-    });
+    const index = properties.findIndex((x) => x.id === p.id);
+    const next = index === -1
+      ? [...properties, p]
+      : properties.map((item) => item.id === p.id ? p : item);
+    persist(next);
     setEditing(null);
     setView('home');
   };
 
   const remove = (id: string) => {
-    setProperties((list) => list.filter((p) => p.id !== id));
+    persist(properties.filter((p) => p.id !== id));
   };
 
   const resetAll = () => {
-    setProperties([]);
+    persist([]);
     setConfirmReset(false);
     setView('home');
   };
@@ -114,6 +118,13 @@ export default function App() {
       </header>
 
       <main>
+        {storageError && (
+          <div className="mx-auto mt-3 max-w-5xl px-4">
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              इस डिवाइस में बदलाव सेव नहीं हो पाए। फोन की browser storage खाली करें या private browsing बंद करके फिर प्रयास करें।
+            </p>
+          </div>
+        )}
         {view === 'home' && (
           <HomeScreen
             properties={properties}
