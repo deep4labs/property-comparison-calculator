@@ -62,18 +62,18 @@ export default function AnalyzerView({
     try {
       if (mode === 'single') {
         const p = properties.find((x) => x.id === singleId);
-        if (!p) throw new Error('Select a property first');
+        if (!p) throw new Error('पहले एक प्रॉपर्टी चुनें');
         const a = await analyzeProperty(inputFromProperty(p), 'hi');
         setAnalysis(a);
       } else {
         const pa = properties.find((x) => x.id === idA);
         const pb = properties.find((x) => x.id === idB);
-        if (!pa || !pb || pa.id === pb.id) throw new Error('Select two different properties');
+        if (!pa || !pb || pa.id === pb.id) throw new Error('दो अलग-अलग प्रॉपर्टी चुनें');
         const r = await compareProperties(inputFromProperty(pa), inputFromProperty(pb), 'hi');
         setComparison(r);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Analysis failed. Please try again.');
+      setError(e instanceof Error ? e.message : 'विश्लेषण नहीं हो पाया। कृपया दोबारा प्रयास करें।');
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ export default function AnalyzerView({
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
       <button type="button" onClick={onBack} className="no-print btn-secondary !py-2 text-sm mb-5">
-        Back to Home
+        होम पर वापस जाएँ
       </button>
 
       <div className="mb-6 flex items-start gap-3">
@@ -93,7 +93,7 @@ export default function AnalyzerView({
         </span>
         <div>
           <h1 className="font-display text-2xl font-bold text-navy-900">
-            Agyan360 AI Property Intelligence &amp; Risk Analyzer
+            Agyan360 AI प्रॉपर्टी इंटेलिजेंस और जोखिम विश्लेषक
           </h1>
           <p className="text-sm text-slate-500">
             लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच — आसान हिंदी में
@@ -109,7 +109,7 @@ export default function AnalyzerView({
       </div>
 
       <section className="no-print card mb-6 p-5">
-        <h2 className="font-display text-base font-bold text-navy-900 mb-3">What to analyze</h2>
+        <h2 className="font-display text-base font-bold text-navy-900 mb-3">क्या विश्लेषण करना है?</h2>
         <div className="mb-4 flex gap-2">
           {(['single', 'compare'] as Mode[]).map((m) => (
             <button
@@ -120,7 +120,7 @@ export default function AnalyzerView({
                 mode === m ? 'bg-navy-800 text-gold-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              {m === 'single' ? 'Single Property' : 'Property A vs B'}
+              {m === 'single' ? 'एक प्रॉपर्टी' : 'प्रॉपर्टी A बनाम B'}
             </button>
           ))}
         </div>
@@ -131,11 +131,11 @@ export default function AnalyzerView({
           </p>
         ) : mode === 'single' ? (
           <label className="block">
-            <span className="field-label">Select Property</span>
+            <span className="field-label">प्रॉपर्टी चुनें</span>
             <select className="field-input" value={singleId} onChange={(e) => setSingleId(e.target.value)}>
               {properties.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {nameOf(p.id)} — {p.city || 'city not set'}
+                  {nameOf(p.id)} — {p.city || 'शहर दर्ज नहीं'}
                 </option>
               ))}
             </select>
@@ -173,11 +173,11 @@ export default function AnalyzerView({
         >
           {loading ? (
             <>
-              <Loader2 size={18} className="animate-spin" /> Analyzing...
+              <Loader2 size={18} className="animate-spin" /> विश्लेषण हो रहा है...
             </>
           ) : (
             <>
-              <BrainCircuit size={18} /> Run Analysis
+              <BrainCircuit size={18} /> विश्लेषण शुरू करें
             </>
           )}
         </button>
@@ -197,7 +197,7 @@ export default function AnalyzerView({
             {error}
           </p>
           <button type="button" onClick={run} className="btn-secondary mt-3 !py-2 text-sm">
-            <RefreshCw size={15} /> Retry
+            <RefreshCw size={15} /> फिर से प्रयास करें
           </button>
         </div>
       )}
@@ -228,39 +228,39 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
         </div>
       )}
 
-      <Section title="1. Executive Summary">
+      <Section title="1. मुख्य सारांश">
         <p className="text-sm text-navy-800">{an.locality_profile.summary}</p>
       </Section>
 
-      <Section title="2. Locality Overview">
+      <Section title="2. इलाके का परिचय">
         <p className="text-sm text-navy-800">{an.locality_profile.transport}</p>
       </Section>
 
-      <Section title="3. Demographic Analysis">
+      <Section title="3. जनसांख्यिकीय विश्लेषण">
         <p className="text-sm text-navy-800">{an.locality_profile.demographics}</p>
         <p className="mt-2 text-sm text-navy-800">{an.locality_profile.employment}</p>
         <p className="mt-2 text-xs italic text-slate-500">{an.locality_profile.verified_vs_estimates_note}</p>
       </Section>
 
-      <Section title="4. Locality Merits">
+      <Section title="4. इलाके के फायदे">
         <ItemList items={an.merits} icon="check" />
       </Section>
 
-      <Section title="5. Locality Demerits">
+      <Section title="5. इलाके की कमियाँ">
         <ItemList items={an.demerits} icon="x" />
       </Section>
 
-      <Section title="6. Registry & Legal Status">
+      <Section title="6. रजिस्ट्री और कानूनी स्थिति">
         <RegistryBanner an={an} />
         <div className="mt-3 space-y-2 text-sm">
-          <Detail label="RERA Registration" value={an.registry_legal.rera_registered === null ? 'Not verified' : an.registry_legal.rera_registered ? 'Yes (RERA-registered)' : 'No / not found'} />
-          <Detail label="Land Title" value={an.registry_legal.land_title_info} />
-          <Detail label="Authority Dues" value={an.registry_legal.authority_dues_info} />
-          <Detail label="CC / OC" value={an.registry_legal.cc_oc_status} />
-          <Detail label="Litigation" value={an.registry_legal.litigation_info} />
+          <Detail label="RERA पंजीकरण" value={an.registry_legal.rera_registered === null ? 'सत्यापित नहीं' : an.registry_legal.rera_registered ? 'हाँ (RERA में पंजीकृत)' : 'नहीं / रिकॉर्ड नहीं मिला'} />
+          <Detail label="भूमि का मालिकाना हक" value={an.registry_legal.land_title_info} />
+          <Detail label="प्राधिकरण का बकाया" value={an.registry_legal.authority_dues_info} />
+          <Detail label="CC / OC प्रमाणपत्र" value={an.registry_legal.cc_oc_status} />
+          <Detail label="मुकदमेबाज़ी" value={an.registry_legal.litigation_info} />
           {an.registry_legal.restrictions.length > 0 && (
             <div className="rounded-xl bg-red-50 p-3 text-red-800">
-              <p className="font-semibold text-sm">Documented Restrictions</p>
+              <p className="font-semibold text-sm">दर्ज प्रतिबंध</p>
               <ul className="mt-1 list-disc pl-5 space-y-1 text-sm">
                 {an.registry_legal.restrictions.map((r, i) => (
                   <li key={i}>{r}</li>
@@ -271,32 +271,32 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
         </div>
       </Section>
 
-      <Section title="7. Builder Background">
+      <Section title="7. बिल्डर की पृष्ठभूमि">
         <div className="space-y-2 text-sm">
-          <Detail label="Track Record" value={an.builder_background.track_record} />
-          <Detail label="Delivered Projects" value={an.builder_background.delivered_projects} />
-          <Detail label="Delayed Projects" value={an.builder_background.delayed_projects} />
-          <Detail label="Complaints" value={an.builder_background.complaints} />
-          <Detail label="Regulatory Action" value={an.builder_background.regulatory_action} />
-          <Detail label="Litigation" value={an.builder_background.litigation_info} />
-          <Detail label="Occupancy" value={an.builder_background.occupancy_info} />
+          <Detail label="पिछला रिकॉर्ड" value={an.builder_background.track_record} />
+          <Detail label="पूरे किए गए प्रोजेक्ट" value={an.builder_background.delivered_projects} />
+          <Detail label="देरी वाले प्रोजेक्ट" value={an.builder_background.delayed_projects} />
+          <Detail label="शिकायतें" value={an.builder_background.complaints} />
+          <Detail label="नियामकीय कार्रवाई" value={an.builder_background.regulatory_action} />
+          <Detail label="मुकदमेबाज़ी" value={an.builder_background.litigation_info} />
+          <Detail label="कब्ज़ा / ऑक्यूपेंसी" value={an.builder_background.occupancy_info} />
           <p className="rounded-xl bg-navy-50 p-3 text-xs text-navy-700">
             {an.builder_background.facts_vs_allegations_note}
           </p>
         </div>
       </Section>
 
-      <Section title="8. Infrastructure Analysis">
+      <Section title="8. बुनियादी सुविधाओं का विश्लेषण">
         <p className="text-sm text-navy-800">{an.infrastructure}</p>
       </Section>
 
-      <Section title="9. Risk Scorecard">
+      <Section title="9. जोखिम स्कोरकार्ड">
         <RiskScorecardView scores={an.risk_scores} />
         <p className="mt-3 text-sm text-navy-800">{an.overall_risk_comment}</p>
       </Section>
 
       {an.red_flags.length > 0 && (
-        <Section title="Red Flags">
+        <Section title="खतरे के संकेत">
           <ul className="space-y-2">
             {an.red_flags.map((r, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-red-800">
@@ -308,7 +308,7 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
         </Section>
       )}
 
-      <Section title="10. Documents to Verify">
+      <Section title="10. जाँचने वाले दस्तावेज़">
         <ul className="list-disc space-y-1 pl-5 text-sm text-navy-800">
           {an.documents_to_verify.map((d, i) => (
             <li key={i}>{d}</li>
@@ -316,7 +316,7 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
         </ul>
       </Section>
 
-      <Section title="11. Questions to Ask the Builder">
+      <Section title="11. बिल्डर से पूछने वाले सवाल">
         <ul className="list-disc space-y-1 pl-5 text-sm text-navy-800">
           {an.questions_for_builder.map((q, i) => (
             <li key={i}>{q}</li>
@@ -324,11 +324,11 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
         </ul>
       </Section>
 
-      <Section title="12. Sources">
+      <Section title="12. स्रोत">
         <SourceList sources={an.sources} />
       </Section>
 
-      <Section title="13. Final Caution & Recommendations">
+      <Section title="13. अंतिम सावधानी और सुझाव">
         <p className="rounded-2xl border border-gold-300 bg-gold-50 p-4 text-sm text-gold-900">
           {an.final_caution}
         </p>
@@ -336,7 +336,7 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
 
       <div className="no-print mt-6 flex flex-wrap gap-3">
         <button type="button" className="btn-primary" onClick={() => window.print()}>
-          <FileDown size={18} /> Download / Print Report
+          <FileDown size={18} /> रिपोर्ट डाउनलोड / प्रिंट करें
         </button>
         <button
           type="button"
@@ -356,7 +356,7 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
             }
           }}
         >
-          <Share2 size={18} /> {shared ? 'Copied' : 'Share'}
+          <Share2 size={18} /> {shared ? 'कॉपी हो गया' : 'शेयर करें'}
         </button>
       </div>
     </section>
@@ -371,7 +371,7 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
           <table className="w-full min-w-[540px] text-sm">
             <thead>
               <tr className="bg-navy-800 text-white">
-                <th className="p-3 text-left font-display font-semibold">Comparison Factor</th>
+                <th className="p-3 text-left font-display font-semibold">तुलना का आधार</th>
                 <th className="p-3 text-left font-display font-semibold">{r.a_name}</th>
                 <th className="p-3 text-left font-display font-semibold">{r.b_name}</th>
               </tr>
@@ -383,7 +383,7 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
                     {f.factor}
                     {f.better !== 'equal' && f.better !== 'unknown' && (
                       <span className="ml-1.5 inline-block rounded-full bg-gold-100 px-2 py-0.5 text-[10px] font-semibold text-gold-800">
-                        {f.better === 'a' ? 'A better' : 'B better'}
+                        {f.better === 'a' ? 'A बेहतर' : 'B बेहतर'}
                       </span>
                     )}
                   </th>
@@ -396,17 +396,17 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
         </div>
       </Section>
 
-      <Section title="Analyst Verdict">
+      <Section title="विश्लेषक की राय">
         <div className="space-y-3 text-sm text-navy-800">
-          <Detail label="Better verified fundamentals" value={r.verdict.better_verified_fundamentals} />
-          <Detail label="Greater legal / registry risk" value={r.verdict.greater_legal_registry_risk} />
-          <Detail label="Better infrastructure" value={r.verdict.better_infrastructure} />
-          <Detail label="More documented concerns" value={r.verdict.more_documented_concerns} />
+          <Detail label="बेहतर सत्यापित बुनियादी स्थिति" value={r.verdict.better_verified_fundamentals} />
+          <Detail label="अधिक कानूनी / रजिस्ट्री जोखिम" value={r.verdict.greater_legal_registry_risk} />
+          <Detail label="बेहतर बुनियादी सुविधाएँ" value={r.verdict.better_infrastructure} />
+          <Detail label="अधिक दर्ज चिंताएँ" value={r.verdict.more_documented_concerns} />
         </div>
       </Section>
 
       {r.red_flags_a.length + r.red_flags_b.length > 0 && (
-        <Section title="Red Flags">
+        <Section title="खतरे के संकेत">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-red-50 p-3">
               <p className="mb-1.5 font-semibold text-sm text-red-800">{r.a_name}</p>
@@ -428,7 +428,7 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
         </Section>
       )}
 
-      <Section title="Missing Information">
+      <Section title="अधूरी जानकारी">
         <ul className="list-disc space-y-1 pl-5 text-sm text-navy-800">
           {r.verdict.missing_information.map((x, i) => (
             <li key={i}>{x}</li>
@@ -436,7 +436,7 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
         </ul>
       </Section>
 
-      <Section title="Verify Before Paying Booking Amount">
+      <Section title="बुकिंग राशि देने से पहले जाँचें">
         <ul className="list-disc space-y-1 pl-5 text-sm text-navy-800">
           {r.verdict.verify_before_paying.map((x, i) => (
             <li key={i}>{x}</li>
@@ -444,7 +444,7 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
         </ul>
       </Section>
 
-      <Section title="Final Caution">
+      <Section title="अंतिम सावधानी">
         <p className="rounded-2xl border border-gold-300 bg-gold-50 p-4 text-sm text-gold-900">
           {r.final_caution}
         </p>
@@ -452,7 +452,7 @@ function ComparisonResult({ r }: { r: ComparisonReport }) {
 
       <div className="no-print mt-6">
         <button type="button" className="btn-primary" onClick={() => window.print()}>
-          <FileDown size={18} /> Download / Print Report
+          <FileDown size={18} /> रिपोर्ट डाउनलोड / प्रिंट करें
         </button>
       </div>
     </section>
@@ -476,7 +476,7 @@ function RegistryBanner({ an }: { an: PropertyAnalysis }) {
         <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
       )}
       <div>
-        <p className="font-semibold">Registry Status: {status}</p>
+        <p className="font-semibold">रजिस्ट्री की स्थिति: {status}</p>
         {needsConfirmation && <p className="mt-1">{unverifiedMsg}</p>}
       </div>
     </div>
@@ -503,10 +503,10 @@ function RiskScorecardView({ scores }: { scores: RiskScorecard }) {
                         : 'bg-emerald-100 text-emerald-700'
                 }`}
               >
-                {s.score === null ? 'Insufficient Data' : `${s.score}/100`}
+                {s.score === null ? 'पर्याप्त जानकारी नहीं' : `${s.score}/100`}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">Confidence: {s.confidence}</p>
+            <p className="mt-1 text-xs text-slate-500">विश्वसनीयता: {s.confidence}</p>
             <p className="mt-1 text-xs text-slate-600">{s.reason}</p>
           </div>
         );
@@ -517,7 +517,7 @@ function RiskScorecardView({ scores }: { scores: RiskScorecard }) {
 
 function ItemList({ items, icon }: { items: MeritDemeritItem[]; icon: 'check' | 'x' }) {
   if (items.length === 0) {
-    return <p className="text-sm text-slate-500">No items returned.</p>;
+    return <p className="text-sm text-slate-500">कोई जानकारी उपलब्ध नहीं है।</p>;
   }
   return (
     <ul className="space-y-2">
@@ -531,7 +531,7 @@ function ItemList({ items, icon }: { items: MeritDemeritItem[]; icon: 'check' | 
           <span>
             {it.point}
             <span className="block text-xs text-slate-400">
-              {it.category} · {it.source} · {it.info_date || 'date not known'}
+              {it.category} · {it.source} · {it.info_date || 'तारीख उपलब्ध नहीं'}
             </span>
           </span>
         </li>
@@ -544,7 +544,7 @@ function SourceList({ sources }: { sources: SourceRef[] }) {
   if (sources.length === 0) {
     return (
       <p className="text-sm text-slate-500">
-        Information not independently verified. No live source was checked during this analysis.
+        स्वतंत्र रूप से सत्यापित नहीं। इस विश्लेषण के दौरान किसी लाइव स्रोत की जाँच नहीं की गई।
       </p>
     );
   }
@@ -556,9 +556,9 @@ function SourceList({ sources }: { sources: SourceRef[] }) {
             {s.source_name}
             <span
               className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                s.verification_status === 'Official record'
+                s.verification_status === 'आधिकारिक रिकॉर्ड'
                   ? 'bg-emerald-100 text-emerald-700'
-                  : s.verification_status === 'Media report'
+                  : s.verification_status === 'मीडिया रिपोर्ट'
                     ? 'bg-orange-100 text-orange-700'
                     : 'bg-slate-100 text-slate-600'
               }`}
@@ -575,7 +575,7 @@ function SourceList({ sources }: { sources: SourceRef[] }) {
             {s.url} <ExternalLink size={11} />
           </a>
           <p className="mt-1 text-xs text-slate-500">
-            Info date: {s.info_date || 'not known'} · Checked: {s.date_checked || 'not recorded'}
+            जानकारी की तारीख: {s.info_date || 'उपलब्ध नहीं'} · जाँच की तारीख: {s.date_checked || 'दर्ज नहीं'}
           </p>
         </li>
       ))}
@@ -607,7 +607,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col sm:flex-row sm:gap-2">
       <span className="text-slate-500 sm:w-52 shrink-0">{label}</span>
-      <span className="font-medium text-navy-800">{value || 'Information not independently verified.'}</span>
+      <span className="font-medium text-navy-800">{value || 'स्वतंत्र रूप से सत्यापित नहीं।'}</span>
     </div>
   );
 }
