@@ -143,7 +143,7 @@ export default function AnalyzerView({
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="field-label">Property A</span>
+              <span className="field-label">प्रॉपर्टी A</span>
               <select className="field-input" value={idA} onChange={(e) => setIdA(e.target.value)}>
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -153,7 +153,7 @@ export default function AnalyzerView({
               </select>
             </label>
             <label className="block">
-              <span className="field-label">Property B</span>
+              <span className="field-label">प्रॉपर्टी B</span>
               <select className="field-input" value={idB} onChange={(e) => setIdB(e.target.value)}>
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
