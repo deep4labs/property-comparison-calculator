@@ -43,14 +43,33 @@ interface RawResponse {
 }
 
 async function post(body: unknown): Promise<RawResponse> {
-  const res = await fetch(FUNCTION_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${ANON_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
+  if (!import.meta.env.VITE_SUPABASE_URL || !ANON_KEY) {
+    throw new Error('Analysis service is not configured. Please contact support.');
+  }
+
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 90000);
+  let res: Response;
+  try {
+    res = await fetch(FUNCTION_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${ANON_KEY}`,
+        apikey: ANON_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Analysis is taking too long. Please try again.');
+    }
+    throw new Error('Could not connect to the analysis service. Check your internet and retry.');
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+
   let json: RawResponse;
   try {
     json = await res.json();
@@ -64,13 +83,48 @@ async function post(body: unknown): Promise<RawResponse> {
   return json;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isValidAnalysis(value: unknown): value is PropertyAnalysis {
+  if (!isRecord(value)) return false;
+  const risk = value.risk_scores;
+  const registry = value.registry_legal;
+  const locality = value.locality_profile;
+  const builder = value.builder_background;
+  if (!isRecord(risk) || !isRecord(registry) || !isRecord(locality) || !isRecord(builder)) return false;
+  const riskKeys = ['locality', 'legal_registry', 'builder', 'construction_possession', 'infrastructure', 'investment_resale'];
+  return (
+    riskKeys.every((key) => isRecord(risk[key])) &&
+    Array.isArray(registry.restrictions) &&
+    Array.isArray(value.merits) &&
+    Array.isArray(value.demerits) &&
+    Array.isArray(value.sources) &&
+    Array.isArray(value.red_flags) &&
+    Array.isArray(value.documents_to_verify) &&
+    Array.isArray(value.questions_for_builder)
+  );
+}
+
+function isValidComparison(value: unknown): value is ComparisonReport {
+  if (!isRecord(value) || !isRecord(value.verdict)) return false;
+  return (
+    Array.isArray(value.factors) &&
+    Array.isArray(value.red_flags_a) &&
+    Array.isArray(value.red_flags_b) &&
+    Array.isArray(value.verdict.missing_information) &&
+    Array.isArray(value.verdict.verify_before_paying)
+  );
+}
+
 export async function analyzeProperty(
   input: AnalyzerInput,
   language: 'hi' | 'en'
 ): Promise<PropertyAnalysis> {
   const json = await post({ mode: 'single', language, ...input });
   if (json.code === 'AI_UNAVAILABLE') return buildStaticAnalysis(input);
-  if (!json.analysis) throw new Error('Unexpected response from analysis service');
+  if (!isValidAnalysis(json.analysis)) throw new Error('The analysis service returned incomplete data. Please retry; the page has been protected from an invalid report.');
   return json.analysis;
 }
 
@@ -96,6 +150,6 @@ export async function compareProperties(
     areaUnitB: b.areaUnit,
   });
   if (json.error) throw new Error(json.error);
-  if (!json.comparison) throw new Error('Unexpected response from comparison service');
+  if (!isValidComparison(json.comparison)) throw new Error('The comparison service returned incomplete data. Please retry.');
   return json.comparison;
 }
