@@ -1,4 +1,4 @@
-# Agyan 360 — Property Comparison Calculator
+# अGyan360 — Property Comparison Calculator
 
 A mobile-friendly React + TypeScript + Vite app for comparing property options, reviewing property details, estimating EMI, and using locality/property analysis features.
 
