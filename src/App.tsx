@@ -98,7 +98,7 @@ export default function App() {
             aria-label="Go to home"
           >
             <p className="font-display text-xl font-extrabold tracking-tight text-white">
-              Agyan<span className="text-gold-400">360</span>
+              अGyan<span className="text-gold-400">360</span>
             </p>
             <p className="text-[11px] uppercase tracking-widest text-navy-200">
               Property Comparison Calculator
@@ -172,7 +172,7 @@ export default function App() {
 
       <footer className="no-print border-t border-slate-200 bg-white py-6 text-center">
         <p className="font-display text-sm font-bold text-navy-900">
-          Agyan<span className="text-gold-600">360</span>
+          अGyan<span className="text-gold-600">360</span>
         </p>
         <p className="mx-auto mt-1 max-w-md px-4 text-xs text-slate-500">
           Compare Properties. Calculate Value. Make Better Decisions.
