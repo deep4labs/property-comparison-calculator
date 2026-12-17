@@ -200,6 +200,12 @@ export default function ComparisonView({ properties, onBack, onReset, onAnalyzer
               cells={scored.map((s) => `${s.metrics.amenityScore}/9`)}
               highlights={hl.amenities}
             />
+            <Row label="Project / Society" cells={scored.map((s) => s.property.projectName || '—')} />
+            <Row label="Location" cells={scored.map((s) => s.property.locality || s.property.location || '—')} />
+            <Row label="Builder / Developer" cells={scored.map((s) => s.property.builderName || '—')} />
+            <Row label="Possession Status" cells={scored.map((s) => s.property.possessionStatus || '—')} />
+            <Row label="RERA Registration No." cells={scored.map((s) => s.property.reraNumber || 'Not provided')} />
+            <Row label="Registry Status" cells={scored.map((s) => s.property.registryStatus || 'Not verified')} />
             <Row
               label="Match Score"
               cells={scored.map((s) => `${Math.round(s.totalScore)}/100`)}

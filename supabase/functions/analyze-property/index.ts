@@ -272,7 +272,12 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     // Reuse results for 30 days.
     if (cached?.analysis && Date.now() - Date.parse(cached.created_at) < 30 * 86400000) {
-      return respond(cached.analysis);
+      return new Response(
+        JSON.stringify(isCompare
+          ? { comparison: cached.analysis, data_basis: 'cached', cached_at: cached.created_at }
+          : { analysis: cached.analysis, data_basis: 'cached', cached_at: cached.created_at }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Best-effort limit per IP (per running instance).
@@ -290,7 +295,9 @@ Deno.serve(async (req: Request) => {
       await supabase
         .from('locality_analysis_cache')
         .upsert({ query_key: queryKey, analysis: aiResult, created_at: new Date().toISOString() }, { onConflict: 'query_key' });
-      return respond(aiResult);
+      return new Response(JSON.stringify(isCompare ? { comparison: aiResult } : { analysis: aiResult }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     // No AI provider configured, or provider returned unusable output.
