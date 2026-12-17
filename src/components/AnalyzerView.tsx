@@ -556,14 +556,14 @@ function SourceList({ sources }: { sources: SourceRef[] }) {
             {s.source_name}
             <span
               className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                s.verification_status === 'आधिकारिक रिकॉर्ड'
+                s.verification_status === 'Official record'
                   ? 'bg-emerald-100 text-emerald-700'
-                  : s.verification_status === 'मीडिया रिपोर्ट'
+                  : s.verification_status === 'Media report'
                     ? 'bg-orange-100 text-orange-700'
                     : 'bg-slate-100 text-slate-600'
               }`}
             >
-              {s.verification_status}
+              {s.verification_status === 'Official record' ? 'आधिकारिक रिकॉर्ड' : s.verification_status === 'Media report' ? 'मीडिया रिपोर्ट' : 'असत्यापित'}
             </span>
           </p>
           <a
