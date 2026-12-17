@@ -46,6 +46,7 @@ export default function AnalyzerView({
   onBack: () => void;
 }) {
   const [mode, setMode] = useState<Mode>('single');
+  const [language, setLanguage] = useState<'hi' | 'en'>('hi');
   const [singleId, setSingleId] = useState(properties[0]?.id ?? '');
   const [idA, setIdA] = useState(properties[0]?.id ?? '');
   const [idB, setIdB] = useState(properties[1]?.id ?? properties[0]?.id ?? '');
@@ -63,13 +64,13 @@ export default function AnalyzerView({
       if (mode === 'single') {
         const p = properties.find((x) => x.id === singleId);
         if (!p) throw new Error('पहले एक प्रॉपर्टी चुनें');
-        const a = await analyzeProperty(inputFromProperty(p), 'hi');
+        const a = await analyzeProperty(inputFromProperty(p), language);
         setAnalysis(a);
       } else {
         const pa = properties.find((x) => x.id === idA);
         const pb = properties.find((x) => x.id === idB);
         if (!pa || !pb || pa.id === pb.id) throw new Error('दो अलग-अलग प्रॉपर्टी चुनें');
-        const r = await compareProperties(inputFromProperty(pa), inputFromProperty(pb), 'hi');
+        const r = await compareProperties(inputFromProperty(pa), inputFromProperty(pb), language);
         setComparison(r);
       }
     } catch (e) {
@@ -109,6 +110,7 @@ export default function AnalyzerView({
       </div>
 
       <section className="no-print card mb-6 p-5">
+        <fieldset className="mb-4"><legend className="field-label">रिपोर्ट की भाषा / Report language</legend><div className="flex gap-5 text-sm"><label><input type="radio" name="report-language" checked={language === "hi"} onChange={() => setLanguage("hi")} /> हिंदी</label><label><input type="radio" name="report-language" checked={language === "en"} onChange={() => setLanguage("en")} /> English</label></div></fieldset>
         <h2 className="font-display text-base font-bold text-navy-900 mb-3">क्या विश्लेषण करना है?</h2>
         <div className="mb-4 flex gap-2">
           {(['single', 'compare'] as Mode[]).map((m) => (
@@ -202,13 +204,15 @@ export default function AnalyzerView({
         </div>
       )}
 
-      {analysis && <AnalysisResult a={analysis} />}
-      {comparison && <ComparisonResult r={comparison} />}
+      {analysis && <AnalysisResult a={analysis} language={language} />}
+      {comparison && <ComparisonResult r={comparison} language={language} />}
     </div>
   );
 }
 
-function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
+function AnalysisResult({ a: an, language }: { a: PropertyAnalysis; language: 'hi' | 'en' }) {
+  const [speaking, setSpeaking] = useState(false);
+  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(JSON.stringify(an)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
   const [shared, setShared] = useState(false);
   return (
     <section className="animate-fade-in-up">
@@ -217,6 +221,7 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
           {an.insufficient_data_reason}
         </div>
       )}
+      {an.data_basis === 'ai_generated_unverified' && (<div className="mb-4 rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900">AI-generated draft — not live-verified. No live source search was performed. Do not treat project-specific claims or risk scores as verified.</div>)}
       {an.data_basis === 'static_locality_knowledge' && (
         <div className="mb-4 rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900">
           यह सामान्य लोकलिटी जानकारी है, प्रोजेक्ट-विशिष्ट लाइव रिसर्च नहीं। हर बिंदु को स्वयं सत्यापित करें।
@@ -335,6 +340,7 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
       </Section>
 
       <div className="no-print mt-6 flex flex-wrap gap-3">
+        <button type="button" className="btn-secondary" onClick={speak}>{speaking ? "Stop audio" : "Listen to report / रिपोर्ट सुनें"}</button>
         <button type="button" className="btn-primary" onClick={() => window.print()}>
           <FileDown size={18} /> रिपोर्ट डाउनलोड / प्रिंट करें
         </button>
@@ -363,9 +369,12 @@ function AnalysisResult({ a: an }: { a: PropertyAnalysis }) {
   );
 }
 
-function ComparisonResult({ r }: { r: ComparisonReport }) {
+function ComparisonResult({ r, language }: { r: ComparisonReport; language: 'hi' | 'en' }) {
+  const [speaking, setSpeaking] = useState(false);
+  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(JSON.stringify(r)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
   return (
     <section className="animate-fade-in-up">
+      <div className="no-print mb-3"><button type="button" className="btn-secondary" onClick={speak}>{speaking ? "Stop audio" : "Listen to comparison / तुलना सुनें"}</button></div>
       <Section title={`Property A vs Property B — ${r.a_name} vs ${r.b_name}`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-sm">
