@@ -241,7 +241,45 @@ export default function AnalyzerView({
 
 function AnalysisResult({ a: an, language }: { a: PropertyAnalysis; language: 'hi' | 'en' }) {
   const [speaking, setSpeaking] = useState(false);
-  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(speechText(an)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
+  const speak = () => {
+    if (!('speechSynthesis' in window)) return;
+    if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; }
+
+    const startSpeaking = () => {
+      const utterance = new SpeechSynthesisUtterance(speechText(an));
+      const voices = window.speechSynthesis.getVoices();
+      const targetLang = language === 'en' ? 'en-IN' : 'hi-IN';
+      const femaleVoiceHints = /female|woman|lekha|swara|aditi|heera|priya|neerja|google.*hindi/i;
+      const matchingLanguage = voices.filter((voice) =>
+        voice.lang.toLowerCase().startsWith(language === 'en' ? 'en' : 'hi')
+      );
+      const selectedVoice =
+        matchingLanguage.find((voice) => femaleVoiceHints.test(voice.name)) ||
+        matchingLanguage.find((voice) => /female|woman/i.test(voice.name)) ||
+        voices.find((voice) => voice.lang.toLowerCase() === targetLang.toLowerCase());
+
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.lang = targetLang;
+      utterance.rate = 0.9;
+      utterance.pitch = 1.08;
+      utterance.volume = 1;
+      utterance.onend = () => setSpeaking(false);
+      utterance.onerror = () => setSpeaking(false);
+      setSpeaking(true);
+      window.speechSynthesis.speak(utterance);
+    };
+
+    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.onvoiceschanged = null;
+        startSpeaking();
+      };
+      window.speechSynthesis.getVoices();
+    } else {
+      startSpeaking();
+    }
+  };
   const [shared, setShared] = useState(false);
   return (
     <section className="animate-fade-in-up">
