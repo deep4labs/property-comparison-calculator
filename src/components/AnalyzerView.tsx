@@ -23,6 +23,7 @@ import type {
   SourceRef,
 } from '@/lib/analyzerTypes';
 import { inputFromProperty, analyzeProperty, compareProperties } from '@/lib/analyzerClient';
+import { PHASE_ONE_LAND_SOURCES } from '@/lib/stateLandSources';
 
 type Mode = 'single' | 'compare';
 
@@ -61,6 +62,8 @@ export default function AnalyzerView({
   const [error, setError] = useState('');
   const [analysis, setAnalysis] = useState<PropertyAnalysis | null>(null);
   const [comparison, setComparison] = useState<ComparisonReport | null>(null);
+  const [landState, setLandState] = useState(PHASE_ONE_LAND_SOURCES[0].state);
+  const selectedLandSource = PHASE_ONE_LAND_SOURCES.find((item) => item.state === landState) || PHASE_ONE_LAND_SOURCES[0];
 
   const run = async () => {
     setLoading(true);
@@ -115,6 +118,25 @@ export default function AnalyzerView({
           {DISCLAIMER_HI}
         </p>
       </div>
+
+      <section className="card mb-6 p-5">
+        <h2 className="font-display text-base font-bold text-navy-900">भारत में सरकारी भूमि रिकॉर्ड / Official Land Records</h2>
+        <p className="mt-1 text-xs text-slate-600">पहला चरण: UP, Haryana, Delhi, Rajasthan और Bihar। राज्य चुनकर सरकारी पोर्टल खोलें। यह पोर्टल लिंक है, ऑटोमैटिक रिकॉर्ड सत्यापन नहीं।</p>
+        <label className="mt-3 block"><span className="field-label">राज्य चुनें / Select state</span>
+          <select className="field-input" value={landState} onChange={(e) => setLandState(e.target.value)}>
+            {PHASE_ONE_LAND_SOURCES.map((item) => <option key={item.state} value={item.state}>{item.state}</option>)}
+          </select>
+        </label>
+        <div className="mt-3 rounded-xl bg-navy-50 p-3 text-sm">
+          <p className="font-semibold text-navy-900">{selectedLandSource.portalName}</p>
+          <p className="mt-1 text-xs text-slate-600">{selectedLandSource.note}</p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <a className="font-semibold text-blue-700 underline" href={selectedLandSource.landRecordsUrl} target="_blank" rel="noopener noreferrer">भूमि रिकॉर्ड पोर्टल खोलें ↗</a>
+            {selectedLandSource.mapUrl && <a className="font-semibold text-blue-700 underline" href={selectedLandSource.mapUrl} target="_blank" rel="noopener noreferrer">भू-नक्शा खोलें ↗</a>}
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-orange-800">ध्यान दें: मालिकाना हक, विवाद-मुक्त स्थिति या रजिस्ट्री की कानूनी वैधता केवल इस लिंक से प्रमाणित नहीं होती। खसरा/गाटा नंबर, जिला, तहसील और गाँव के आधिकारिक रिकॉर्ड तथा मूल दस्तावेज़ अलग से जाँचें।</p>
+      </section>
 
       <section className="no-print card mb-6 p-5">
         <fieldset className="mb-4"><legend className="field-label">रिपोर्ट की भाषा / Report language</legend><div className="flex gap-5 text-sm"><label><input type="radio" name="report-language" checked={language === "hi"} onChange={() => setLanguage("hi")} /> हिंदी</label><label><input type="radio" name="report-language" checked={language === "en"} onChange={() => setLanguage("en")} /> English</label></div></fieldset>
