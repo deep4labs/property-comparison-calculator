@@ -79,7 +79,7 @@ export interface PropertyAnalysis {
   locality: string;
   project_name: string;
   builder_name: string;
-  data_basis: 'live_ai_research' | 'cached' | 'static_locality_knowledge' | 'insufficient_input';
+  data_basis: 'live_ai_research' | 'cached' | 'static_locality_knowledge' | 'ai_generated_unverified' | 'insufficient_input';
   insufficient_data_reason?: string;
   locality_profile: LocalityProfile;
   merits: MeritDemeritItem[];
