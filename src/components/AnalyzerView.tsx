@@ -26,6 +26,13 @@ import { inputFromProperty, analyzeProperty, compareProperties } from '@/lib/ana
 
 type Mode = 'single' | 'compare';
 
+function speechText(value: unknown): string {
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  if (Array.isArray(value)) return value.map(speechText).filter(Boolean).join('. ');
+  if (value && typeof value === 'object') return Object.values(value as Record<string, unknown>).map(speechText).filter(Boolean).join('. ');
+  return '';
+}
+
 const DISCLAIMER_HI =
   'यह AI रिपोर्ट उपलब्ध सार्वजनिक जानकारी पर आधारित प्रारंभिक रिसर्च है। यह कानूनी जाँच, टाइटल सर्च, आधिकारिक रजिस्ट्री पुष्टि या स्वतंत्र प्रॉपर्टी निरीक्षण का विकल्प नहीं है। खरीदारी से पहले संबंधित प्राधिकरण, वकील और आधिकारिक रिकॉर्ड से पुष्टि करें।';
 
@@ -94,7 +101,7 @@ export default function AnalyzerView({
         </span>
         <div>
           <h1 className="font-display text-2xl font-bold text-navy-900">
-            अGyan360 AI प्रॉपर्टी इंटेलिजेंस और जोखिम विश्लेषक
+            {language === 'en' ? 'अGyan360 AI Property Intelligence & Risk Analyzer' : 'अGyan360 AI प्रॉपर्टी इंटेलिजेंस और जोखिम विश्लेषक'}
           </h1>
           <p className="text-sm text-slate-500">
             लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच — आसान हिंदी में
@@ -212,7 +219,7 @@ export default function AnalyzerView({
 
 function AnalysisResult({ a: an, language }: { a: PropertyAnalysis; language: 'hi' | 'en' }) {
   const [speaking, setSpeaking] = useState(false);
-  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(JSON.stringify(an)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
+  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(speechText(an)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
   const [shared, setShared] = useState(false);
   return (
     <section className="animate-fade-in-up">
@@ -371,7 +378,7 @@ function AnalysisResult({ a: an, language }: { a: PropertyAnalysis; language: 'h
 
 function ComparisonResult({ r, language }: { r: ComparisonReport; language: 'hi' | 'en' }) {
   const [speaking, setSpeaking] = useState(false);
-  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(JSON.stringify(r)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
+  const speak = () => { if (!('speechSynthesis' in window)) return; if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; } const u = new SpeechSynthesisUtterance(speechText(r)); u.lang = language === 'en' ? 'en-IN' : 'hi-IN'; u.rate = 0.95; u.onend = () => setSpeaking(false); setSpeaking(true); window.speechSynthesis.speak(u); };
   return (
     <section className="animate-fade-in-up">
       <div className="no-print mb-3"><button type="button" className="btn-secondary" onClick={speak}>{speaking ? "Stop audio" : "Listen to comparison / तुलना सुनें"}</button></div>
