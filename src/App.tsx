@@ -73,10 +73,10 @@ export default function App() {
   };
 
   const shareApp = async () => {
-    const text = 'Agyan360 Property Comparison Calculator — Compare Properties. Calculate Value. Make Better Decisions.';
+    const text = 'अGyan360 Property Comparison Calculator — Compare Properties. Calculate Value. Make Better Decisions.';
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Agyan360', text, url: window.location.href });
+        await navigator.share({ title: 'अGyan360', text, url: window.location.href });
       } else {
         await navigator.clipboard.writeText(`${text} ${window.location.href}`);
         setShared(true);
@@ -225,7 +225,7 @@ function HomeScreen({
         />
         <div className="relative bg-gradient-to-r from-navy-900/90 via-navy-800/80 to-navy-800/40 p-6 sm:p-10">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">
-            Agyan360
+            अGyan360
           </p>
           <h1 className="mt-2 max-w-md font-display text-2xl font-extrabold leading-tight text-white sm:text-4xl">
             Compare Properties. Calculate Value. Make Better Decisions.
@@ -266,7 +266,7 @@ function HomeScreen({
           </span>
           <span>
             <span className="block font-display text-sm font-bold text-navy-900">
-              Agyan360 AI Property Intelligence &amp; Risk Analyzer
+              अGyan360 AI Property Intelligence &amp; Risk Analyzer
             </span>
             <span className="block text-xs text-gold-900/80">
               लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच करें
