@@ -226,17 +226,21 @@ const hits = new Map<string, number[]>();
 
 // No live search here, so never present output as researched or verified.
 function clean(data: unknown) {
-  const a = data as Record<string, any>;
+  const a = data as Record<string, unknown>;
+  const registry = a.registry_legal as Record<string, unknown>;
+  const riskScores = a.risk_scores as Record<string, unknown>;
   a.data_basis = 'static_locality_knowledge';
   a.sources = [];
-  a.registry_legal.registry_verified = false;
-  if (!Array.isArray(a.registry_legal.restrictions)) a.registry_legal.restrictions = [];
-  for (const k of ['red_flags', 'documents_to_verify', 'questions_for_builder']) {
-    if (!Array.isArray(a[k])) a[k] = [];
+  registry.registry_verified = false;
+  if (!Array.isArray(registry.restrictions)) registry.restrictions = [];
+  for (const key of ['red_flags', 'documents_to_verify', 'questions_for_builder']) {
+    if (!Array.isArray(a[key])) a[key] = [];
   }
-  a.builder_background ??= {};
-  for (const k of ['locality', 'legal_registry', 'builder', 'construction_possession', 'infrastructure', 'investment_resale']) {
-    a.risk_scores[k] ??= { score: null, confidence: 'Low', reason: 'Insufficient data' };
+  if (!a.builder_background || typeof a.builder_background !== 'object') {
+    a.builder_background = {};
+  }
+  for (const key of ['locality', 'legal_registry', 'builder', 'construction_possession', 'infrastructure', 'investment_resale']) {
+    riskScores[key] ??= { score: null, confidence: 'Low', reason: 'Insufficient data' };
   }
 }
 
@@ -256,8 +260,6 @@ Deno.serve(async (req: Request) => {
     );
     const queryKey = Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, '0')).join('');
     const headers = { ...corsHeaders, 'Content-Type': 'application/json' };
-    const respond = (result: unknown) =>
-      new Response(JSON.stringify(isCompare ? { comparison: result } : { analysis: result }), { headers });
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
