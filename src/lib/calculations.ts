@@ -60,20 +60,28 @@ export function computeMetrics(p: Property): PropertyMetrics {
   };
 }
 
+export function isValidEmiInput(loanAmount: number, annualRatePct: number, tenureYears: number): boolean {
+  const months = Math.round(tenureYears * 12);
+  return Number.isFinite(loanAmount) && loanAmount >= 0 &&
+    Number.isFinite(annualRatePct) && annualRatePct >= 0 &&
+    Number.isFinite(tenureYears) && tenureYears > 0 &&
+    Number.isSafeInteger(months) && months >= 1;
+}
+
 export function calculateEmi(loanAmount: number, annualRatePct: number, tenureYears: number) {
-  const months = Math.max(Math.round(tenureYears * 12), 0);
-  const r = annualRatePct / 12 / 100;
-  let emi: number;
-  if (loanAmount <= 0 || months <= 0) {
-    emi = 0;
-  } else if (r === 0) {
-    emi = loanAmount / months;
-  } else {
-    const f = Math.pow(1 + r, months);
-    emi = (loanAmount * r * f) / (f - 1);
+  if (!isValidEmiInput(loanAmount, annualRatePct, tenureYears)) {
+    return { emi: 0, totalInterest: 0, totalRepayment: 0, months: 0 };
   }
+  const months = Math.round(tenureYears * 12);
+  const r = annualRatePct / 12 / 100;
+  // Algebraically equivalent reducing-balance formula; avoids overflow from (1+r)^months.
+  const emi = loanAmount === 0 ? 0 : r === 0 ? loanAmount / months :
+    (loanAmount * r) / -Math.expm1(-months * Math.log1p(r));
   const totalRepayment = emi * months;
-  return { emi, totalInterest: totalRepayment - loanAmount, totalRepayment, months };
+  if (!Number.isFinite(emi) || !Number.isFinite(totalRepayment)) {
+    return { emi: 0, totalInterest: 0, totalRepayment: 0, months: 0 };
+  }
+  return { emi, totalInterest: Math.max(0, totalRepayment - loanAmount), totalRepayment, months };
 }
 
 export interface LoanPayment {

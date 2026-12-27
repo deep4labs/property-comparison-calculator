@@ -21,6 +21,38 @@ jobs:
         run: npm ci
       - name: Type check
         run: npm run typecheck
+      - name: EMI regression checks
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const ts = require('typescript');
+          const source = fs.readFileSync('src/lib/calculations.ts', 'utf8');
+          const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+          const moduleResult = { exports: {} };
+          new Function('module', 'exports', js)(moduleResult, moduleResult.exports);
+          const { calculateEmi, isValidEmiInput } = moduleResult.exports;
+          const approx = (a,b,tolerance=1e-6) => assert.ok(Math.abs(a-b)<tolerance, `${a} != ${b}`);
+          const normal = calculateEmi(2500000, 8.5, 20);
+          approx(normal.emi, 21695.58091665, 0.01);
+          assert.equal(normal.months, 240);
+          approx(normal.totalRepayment, normal.emi*240);
+          const zeroRate = calculateEmi(12000, 0, 1);
+          assert.equal(zeroRate.emi, 1000);
+          assert.equal(zeroRate.totalInterest, 0);
+          assert.equal(calculateEmi(0, 8.5, 20).totalInterest, 0);
+          for (const args of [[2500000,8.5,0], [1,8.5,-1], [-1,8.5,20], [1,-1,20], [NaN,8.5,20], [1,Infinity,20]]) {
+            assert.equal(isValidEmiInput(...args), false);
+            assert.deepEqual(calculateEmi(...args), {emi:0,totalInterest:0,totalRepayment:0,months:0});
+          }
+          const longTerm = calculateEmi(100000, 20, 50);
+          assert.ok(Number.isFinite(longTerm.emi) && longTerm.emi>0);
+          const view = fs.readFileSync('src/components/EmiCalculatorView.tsx','utf8');
+          assert.match(view,/isValidEmiInput\(loan, annualRate, years\)/);
+          assert.match(view,/\{result \? \(/);
+          assert.match(view,/role="status"/);
+          console.log('PASS: normal EMI, zero-interest loan, zero principal, all invalid input cases, long-term finite result and UI validation guard.');
+          NODE
       - name: Lint
         run: npm run lint
       - name: Production build
