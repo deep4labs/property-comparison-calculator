@@ -1,0 +1,339 @@
+{
+  "name": "Property Calculator | REDACTED REFERENCE ONLY — DO NOT IMPORT",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "replace-me-disabled-reference",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://example.invalid"
+        }
+      },
+      "id": "b06f91f3-a308-5804-af89-a2ed0ee54b92",
+      "name": "Analysis Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst RISK=['locality','legal_registry','builder','construction_possession','infrastructure','investment_resale'];\nconst STR=['city','locality','projectName','builderName','reraNumber','registryStatus','possessionStatus','propertyType','areaUnit'];\nconst NUM=['price','area'];\nconst isRecord=v=>v&&typeof v==='object'&&!Array.isArray(v);\nfunction inputGate(raw) {\n const b=raw?.body??raw;\n if(!isRecord(b)||!['single','compare'].includes(b.mode)||!['hi','en'].includes(b.language??'hi')) return {ok:false,status:400,body:{error:'Invalid mode or language'}};\n const allowed=new Set(['mode','language',...STR,...NUM,...(b.mode==='compare'?[...STR,...NUM].map(k=>k+'B'):[])]);\n if(Object.keys(b).some(k=>!allowed.has(k))) return {ok:false,status:400,body:{error:'Unexpected field; do not send contact data, notes, or full saved property records'}};\n const payload={mode:b.mode,language:b.language??'hi'};\n for(const s of (b.mode==='compare'?['','B']:[''])) {\n  for(const k of STR) {\n   const v=b[k+s]??'';\n   if(typeof v!=='string'||v.length>250||/[\\u0000-\\u001f]/.test(v)) return {ok:false,status:400,body:{error:'Invalid field '+k+s}};\n   payload[k+s]=v.trim();\n  }\n  for(const k of NUM) {\n   const v=b[k+s]??0;\n   if(typeof v!=='number'||!Number.isFinite(v)||v<0) return {ok:false,status:400,body:{error:'Invalid number '+k+s}};\n   payload[k+s]=v;\n  }\n  if(payload['areaUnit'+s]&&!['sq.ft.','sq.yd.','sq.m.'].includes(payload['areaUnit'+s])) return {ok:false,status:400,body:{error:'Unsupported area unit'}};\n  if(!payload['city'+s]&&!payload['locality'+s]&&!payload['projectName'+s]) return {ok:false,status:400,body:{error:'Property identity missing'}};\n }\n return {ok:true,status:200,payload};\n}\nconst item=$input.first().json;\nconst auth=String(item.headers?.authorization??'');\nif(!/^Bearer [A-Za-z0-9._-]{20,4096}$/.test(auth)) return [{json:{ok:false,status:401,body:{error:'Sign in required'}}}];\nreturn [{json:inputGate({body:item.body})}];\n"
+      },
+      "id": "4008d979-31d8-56df-b552-d83794642317",
+      "name": "Validate request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "377e8b23-f71a-500d-bb58-4c241cbc960f",
+      "name": "Input accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://replace-me.invalid/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "REDACTED_PUBLIC_CONFIG_DO_NOT_IMPORT"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Analysis Webhook').first().json.headers.authorization }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "58e4c2ba-e019-577b-8482-d7ce8a02f47d",
+      "name": "Verify Supabase user",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        96
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode === 200 && !!$json.body?.id }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "88d5ba5a-c40d-50a6-8f14-076aa8171f0c",
+      "name": "User verified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://replace-me.invalid/functions/v1/analyze-property",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "REDACTED_PUBLIC_CONFIG_DO_NOT_IMPORT"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Analysis Webhook').first().json.headers.authorization }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate request').first().json.payload) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "a5ec3ea8-2b1d-59cf-9013-532f05f334db",
+      "name": "Call analyze-property",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst RISK=['locality','legal_registry','builder','construction_possession','infrastructure','investment_resale'];\nconst isRecord=v=>v&&typeof v==='object'&&!Array.isArray(v);\nconst unknown='Information not independently verified';\nconst unknownHi='स्वतंत्र रूप से सत्यापित नहीं';\nfunction reportGate(request, response) {\n if(!request.ok) return {status:request.status, body:request.body};\n if(!isRecord(response)) return {status:502,body:{error:'Invalid analysis response',code:'INVALID_REPORT'}};\n const status=response.statusCode??response.status??200, body=response.body??response;\n if(!isRecord(body)) return {status:502,body:{error:'Invalid analysis response',code:'INVALID_REPORT'}};\n if(status===429) return {status:429,body:{error:'Too many requests. Try again later.'}};\n if(body.code==='AI_UNAVAILABLE') return {status:503,body:{code:'AI_UNAVAILABLE',error:'Analysis service unavailable; no verified report generated.'}};\n if(status!==200) return {status:502,body:{error:'Analysis service failed',code:'UPSTREAM_FAILURE'}};\n if(request.payload.mode==='single') {\n  const d=body.analysis;\n  if(!isRecord(d)||d.schema_version!==1||d.language!==request.payload.language||!isRecord(d.locality_profile)||!isRecord(d.registry_legal)||!isRecord(d.builder_background)||!isRecord(d.risk_scores)||!RISK.every(k=>isRecord(d.risk_scores[k]))||!Array.isArray(d.registry_legal.restrictions)||!['merits','demerits','sources','red_flags','documents_to_verify','questions_for_builder'].every(k=>Array.isArray(d[k]))) return {status:502,body:{error:'Incomplete single report',code:'INVALID_REPORT'}};\n  if(d.data_basis==='live_ai_research'||d.registry_legal.registry_verified!==false||d.registry_legal.rera_registered!==null||d.sources.length!==0||RISK.some(k=>d.risk_scores[k].score!==null)) return {status:502,body:{error:'Evidence gate rejected unverified claims; human review required',code:'EVIDENCE_REQUIRED'}};\n  return {status:200,body:{analysis:d}};\n }\n const d=body.comparison;\n if(!isRecord(d)||d.schema_version!==1||d.language!==request.payload.language||!isRecord(d.verdict)||!Array.isArray(d.factors)||!['red_flags_a','red_flags_b'].every(k=>Array.isArray(d[k]))||!['missing_information','verify_before_paying'].every(k=>Array.isArray(d.verdict[k]))) return {status:502,body:{error:'Incomplete comparison report',code:'INVALID_REPORT'}};\n if(d.factors.some(f=>!isRecord(f)||f.better!=='unknown')||d.verdict.better_verified_fundamentals!==(request.payload.language==='hi'?unknownHi:unknown)) return {status:502,body:{error:'Evidence gate rejected unsupported comparison',code:'EVIDENCE_REQUIRED'}};\n return {status:200,body:{comparison:d}};\n}\nconst request=$('Validate request').first().json;\nconst response=$input.first().json;\nif(response.error&&response.statusCode===undefined) return [{json:{status:502,body:{error:'Analysis service failed',code:'UPSTREAM_FAILURE'}}}];\nreturn [{json:reportGate(request,response)}];\n"
+      },
+      "id": "03219d7c-4e61-53a8-9797-6872995bbf9c",
+      "name": "Evidence gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "a0a15943-fb02-57e1-b52e-fa57da516011",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1568,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{status:401,body:{error:'Sign in required'}}}];"
+      },
+      "id": "bac0af8d-f9ae-506f-90f5-7a8c68cd9d27",
+      "name": "Reject user",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        192
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Analysis Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate request": {
+      "main": [
+        [
+          {
+            "node": "Input accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input accepted?": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase user",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase user": {
+      "main": [
+        [
+          {
+            "node": "User verified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User verified?": {
+      "main": [
+        [
+          {
+            "node": "Call analyze-property",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call analyze-property": {
+      "main": [
+        [
+          {
+            "node": "Evidence gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evidence gate": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reject user": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": true,
+    "availableInMCP": true
+  }
+}
