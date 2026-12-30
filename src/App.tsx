@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Plus, Scale, Calculator, Trash2, Share2, Check, BrainCircuit } from 'lucide-react';
 import type { Property } from '@/types';
-import { loadProperties, saveProperties } from '@/lib/storage';
+import { loadProperties, saveProperties, saveImportedProperties } from '@/lib/storage';
 import PropertyCard from '@/components/PropertyCard';
 import PropertyForm from '@/components/PropertyForm';
 import PropertyDetail from '@/components/PropertyDetail';
 import ComparisonView from '@/components/ComparisonView';
 import EmiCalculatorView from '@/components/EmiCalculatorView';
 import AnalyzerView from '@/components/AnalyzerView';
+import PropertyBackup from '@/components/PropertyBackup';
 
 type View = 'home' | 'form' | 'detail' | 'compare' | 'emi' | 'analyzer';
 
@@ -50,6 +51,14 @@ export default function App() {
   const persist = (next: Property[]) => {
     setProperties(next);
     setStorageError(!saveProperties(next));
+  };
+
+  const commitImport = (next: Property[]): boolean => {
+    // Do not update React state when the localStorage write fails.
+    const saved = saveImportedProperties(properties, next);
+    setStorageError(!saved);
+    if (saved) setProperties(next);
+    return saved;
   };
 
   const upsert = (p: Property) => {
@@ -128,6 +137,7 @@ export default function App() {
         {view === 'home' && (
           <HomeScreen
             properties={properties}
+            onImport={commitImport}
             onAdd={() => {
               setEditing(null);
               setView('form');
@@ -188,6 +198,7 @@ export default function App() {
 
 function HomeScreen({
   properties,
+  onImport,
   onAdd,
   onEdit,
   onDelete,
@@ -201,6 +212,7 @@ function HomeScreen({
   onCancelReset,
 }: {
   properties: Property[];
+  onImport: (next: Property[]) => boolean;
   onAdd: () => void;
   onEdit: (p: Property) => void;
   onDelete: (id: string) => void;
@@ -300,6 +312,8 @@ function HomeScreen({
           </div>
         </div>
       )}
+
+      <PropertyBackup properties={properties} onCommit={onImport} />
 
       <section className="mt-8">
         <div className="mb-4 flex items-center justify-between">

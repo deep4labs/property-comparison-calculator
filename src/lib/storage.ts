@@ -1,5 +1,5 @@
 import type { Property } from '@/types';
-import { emptyProperty } from '@/types';
+import { emptyProperty } from '../types.ts';
 
 const STORAGE_KEY = 'agyan360_properties_v1';
 
@@ -45,6 +45,22 @@ export function loadProperties(): Property[] {
 export function saveProperties(properties: Property[]): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(properties));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Import compares the current view's persisted snapshot before writing. A stale
+// page must not replace records changed in another tab. localStorage does not
+// provide cross-tab transactions, so avoid deliberately concurrent writes.
+export function saveImportedProperties(expected: readonly Property[], next: Property[]): boolean {
+  try {
+    const persisted = localStorage.getItem(STORAGE_KEY);
+    if (persisted !== JSON.stringify(expected) && !(persisted === null && expected.length === 0)) {
+      return false;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     return true;
   } catch {
     return false;
