@@ -1,5 +1,6 @@
 import { ArrowLeft, MapPin, BedDouble, Bath, Car, Ruler, StickyNote, Building2 } from 'lucide-react';
 import type { Property } from '@/types';
+import { DEMO_MODE } from '@/lib/demoMode';
 import { formatCurrency, formatPct } from '@/lib/format';
 import { areaLabel, computeMetrics } from '@/lib/calculations';
 
@@ -11,7 +12,7 @@ export default function PropertyDetail({ property: p, onBack }: { property: Prop
         <ArrowLeft size={16} /> Back to Home
       </button>
 
-      {p.imageUrls[0] ? (
+      {!DEMO_MODE && p.imageUrls[0] ? (
         <img
           src={p.imageUrls[0]}
           alt={p.name || 'Property'}

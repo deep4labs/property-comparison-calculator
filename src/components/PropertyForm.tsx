@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DEMO_MODE } from '@/lib/demoMode';
 import { X, ImagePlus, Trash2 } from 'lucide-react';
 import {
   AREA_UNITS,
@@ -468,7 +469,7 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
         <legend className="px-1 font-display text-sm font-bold uppercase tracking-wide text-gold-700">
           Images & Notes
         </legend>
-        <div className="flex gap-2">
+        {DEMO_MODE ? <p className="text-sm text-slate-600">External images are disabled in the client demo. Use fictitious notes only.</p> : <><div className="flex gap-2">
           <input
             className="field-input"
             value={imageUrl}
@@ -502,6 +503,7 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
             ))}
           </div>
         )}
+        </>}
         <div className="mt-4">
           <Field label="Additional Notes">
             <textarea

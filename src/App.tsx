@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Plus, Scale, Calculator, Trash2, Share2, Check, BrainCircuit } from 'lucide-react';
-import type { Property } from '@/types';
+import { emptyProperty, type Property } from '@/types';
+import { DEMO_MODE } from '@/lib/demoMode';
+import DemoChecklist from '@/components/DemoChecklist';
 import { loadProperties, saveProperties, saveImportedProperties } from '@/lib/storage';
 import PropertyCard from '@/components/PropertyCard';
 import PropertyForm from '@/components/PropertyForm';
@@ -71,6 +73,13 @@ export default function App() {
     setView('home');
   };
 
+  const addDemoExamples = () => {
+    if (!DEMO_MODE || properties.length) return;
+    const first: Property = { ...emptyProperty(), name: 'Sample Apartment A', location: 'Illustrative locality A', price: 5000000, area: 1000, bedrooms: 2, bathrooms: 2, downPayment: 1500000, monthlyRent: 18000, parking: true, facilities: ['School', 'Market / Mall'] };
+    const second: Property = { ...emptyProperty(), name: 'Sample Apartment B', location: 'Illustrative locality B', price: 6200000, area: 1300, bedrooms: 3, bathrooms: 2, downPayment: 1800000, monthlyRent: 23000, parking: true, facilities: ['Hospital', 'Park', 'Metro / Bus'] };
+    persist([first, second]);
+  };
+
   const remove = (id: string) => {
     persist(properties.filter((p) => p.id !== id));
   };
@@ -127,6 +136,7 @@ export default function App() {
       </header>
 
       <main>
+        {DEMO_MODE && <aside className="no-print mx-auto mt-3 max-w-5xl px-4"><p className="rounded-xl border border-gold-300 bg-gold-50 p-3 text-sm text-navy-900"><strong>Client demo · Sample data only.</strong> Calculations and saved samples stay in this browser. Live analysis is off. Do not enter or import confidential property details.</p></aside>}
         {storageError && (
           <div className="mx-auto mt-3 max-w-5xl px-4">
             <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
@@ -138,6 +148,7 @@ export default function App() {
           <HomeScreen
             properties={properties}
             onImport={commitImport}
+            onDemoExamples={addDemoExamples}
             onAdd={() => {
               setEditing(null);
               setView('form');
@@ -177,7 +188,7 @@ export default function App() {
           />
         )}
         {view === 'emi' && <EmiCalculatorView onBack={() => setView('home')} />}
-        {view === 'analyzer' && <AnalyzerView properties={properties} onBack={() => setView('home')} />}
+        {view === 'analyzer' && (DEMO_MODE ? <DemoChecklist onBack={() => setView('home')} /> : <AnalyzerView properties={properties} onBack={() => setView('home')} />)}
       </main>
 
       <footer className="no-print border-t border-slate-200 bg-white py-6 text-center">
@@ -199,6 +210,7 @@ export default function App() {
 function HomeScreen({
   properties,
   onImport,
+  onDemoExamples,
   onAdd,
   onEdit,
   onDelete,
@@ -213,6 +225,7 @@ function HomeScreen({
 }: {
   properties: Property[];
   onImport: (next: Property[]) => boolean;
+  onDemoExamples: () => void;
   onAdd: () => void;
   onEdit: (p: Property) => void;
   onDelete: (id: string) => void;
@@ -229,12 +242,12 @@ function HomeScreen({
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6">
       <section className="relative overflow-hidden rounded-2xl bg-navy-800 shadow-card">
-        <img
+        {!DEMO_MODE && <img
           src={HERO_IMG}
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-30"
           loading="lazy"
-        />
+        />}
         <div className="relative bg-gradient-to-r from-navy-900/90 via-navy-800/80 to-navy-800/40 p-6 sm:p-10">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">
             अGyan360
@@ -258,6 +271,7 @@ function HomeScreen({
             >
               <Plus size={18} /> Add Property
             </button>
+            {DEMO_MODE && properties.length === 0 && <button type="button" onClick={onDemoExamples} className="btn-secondary !bg-white !text-navy-900">Load sample properties</button>}
           </div>
           {full && (
             <p className="mt-3 text-xs text-gold-300">
@@ -278,10 +292,10 @@ function HomeScreen({
           </span>
           <span>
             <span className="block font-display text-sm font-bold text-navy-900">
-              अGyan360 AI Property Intelligence &amp; Risk Analyzer
+              {DEMO_MODE ? 'Property verification checklist' : 'अGyan360 AI Property Intelligence & Risk Analyzer'}
             </span>
             <span className="block text-xs text-gold-900/80">
-              लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच करें
+              {DEMO_MODE ? 'Offline guidance · Live analysis disabled' : 'लोकलिटी, रजिस्ट्री, बिल्डर और जोखिम की स्वतंत्र जाँच करें'}
             </span>
           </span>
         </button>

@@ -1,5 +1,6 @@
 import { BedDouble, Bath, Building2, MapPin, Pencil, Trash2, Ruler } from 'lucide-react';
 import type { Property } from '@/types';
+import { DEMO_MODE } from '@/lib/demoMode';
 import { formatCurrency } from '@/lib/format';
 import { areaLabel, computeMetrics } from '@/lib/calculations';
 
@@ -15,7 +16,7 @@ export default function PropertyCard({ property: p, index, onEdit, onDelete, onV
   const m = computeMetrics(p);
   return (
     <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: `${index * 60}ms` }}>
-      {p.imageUrls[0] ? (
+      {!DEMO_MODE && p.imageUrls[0] ? (
         <button
           type="button"
           onClick={() => onView(p)}

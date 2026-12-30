@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { DEMO_MODE } from '@/lib/demoMode';
 import { Download, Upload } from 'lucide-react';
 import type { Property } from '@/types';
 import { MAX_BACKUP_BYTES, parseBackup, planImport, serializeBackup, type PropertyBackup as Backup } from '@/lib/propertyBackup';
@@ -83,12 +84,12 @@ export default function PropertyBackup({ properties, onCommit }: {
 
   return (
     <section aria-labelledby="backup-title" className="no-print mt-6 rounded-2xl border border-slate-200 bg-white p-4">
-      <h2 id="backup-title" className="font-display text-base font-bold text-navy-900">Move or back up saved properties</h2>
+      <h2 id="backup-title" className="font-display text-base font-bold text-navy-900">{DEMO_MODE ? 'Sample property export and import' : 'Move or back up saved properties'}</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Download a private JSON file before switching website addresses or devices. On the new site, choose that file and confirm to add missing properties. Existing records are never overwritten.
+        {DEMO_MODE ? 'Download a sample JSON file and test preview, cancel, import and duplicate protection. The demo uses a separate local store.' : 'Download a private JSON file before switching website addresses or devices. On the new site, choose that file and confirm to add missing properties. Existing records are never overwritten.'}
       </p>
       <p className="mt-2 text-xs text-slate-600">
-        Backup files may contain private addresses, notes and financing figures. The transfer itself stays in this browser; no upload or AI call. Only import your own file. Saved external image links may load in property cards after import.
+        {DEMO_MODE ? 'Demo backups are for fictitious examples only. Do not import your real property backup here. External images are disabled.' : 'Backup files may contain private addresses, notes and financing figures. The transfer itself stays in this browser; no upload or AI call. Only import your own file. Saved external image links may load in property cards after import.'}
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <button type="button" className="btn-secondary min-h-11" onClick={exportFile} disabled={!properties.length}>

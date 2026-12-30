@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { DEMO_MODE } from '@/lib/demoMode';
 import {
   TrendingDown,
   Ruler,
@@ -234,11 +235,11 @@ export default function ComparisonView({ properties, onBack, onReset, onAnalyzer
         >
           <FileDown size={18} /> Download PDF Report
         </button>
-        <button type="button" className="btn-secondary" onClick={share}>
+        {!DEMO_MODE && <button type="button" className="btn-secondary" onClick={share}>
           <Share2 size={18} /> {shared ? 'Copied to clipboard' : 'Share Results'}
-        </button>
+        </button>}
         <button type="button" className="btn-secondary" onClick={onAnalyzer}>
-          <BrainCircuit size={18} /> AI Risk Analyzer
+          <BrainCircuit size={18} /> {DEMO_MODE ? 'Verification checklist' : 'AI Risk Analyzer'}
         </button>
         <button type="button" className="btn-danger" onClick={() => { if (window.confirm('Remove all saved properties?')) onReset(); }}>
           <RotateCcw size={18} /> Reset Comparison

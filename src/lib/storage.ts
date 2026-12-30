@@ -1,7 +1,9 @@
 import type { Property } from '@/types';
 import { emptyProperty } from '../types.ts';
 
-const STORAGE_KEY = 'agyan360_properties_v1';
+import { DEMO_MODE } from './demoMode.ts';
+
+const STORAGE_KEY = DEMO_MODE ? 'agyan360_property_calculator_client_demo_v1' : 'agyan360_properties_v1';
 
 function normalizeProperty(value: unknown): Property | null {
   if (!value || typeof value !== 'object') return null;

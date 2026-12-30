@@ -1,6 +1,7 @@
 import type { ComparisonReport, PropertyAnalysis } from '@/lib/analyzerTypes';
 import { buildStaticAnalysis } from '@/lib/localityKnowledge';
 import type { Property } from '@/types';
+import { DEMO_MODE } from '@/lib/demoMode';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-property`;
 const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -62,6 +63,7 @@ interface RawResponse {
 }
 
 async function post(body: unknown): Promise<RawResponse> {
+  if (DEMO_MODE) throw new Error('Live analysis is disabled in this client demo.');
   if (!import.meta.env.VITE_SUPABASE_URL || !ANON_KEY) {
     throw new Error('Analysis service is not configured. Please contact support.');
   }
