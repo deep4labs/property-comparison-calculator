@@ -221,6 +221,11 @@ export default function AnalyzerView({
           </div>
         )}
 
+        <p className="mt-3 text-xs text-slate-600">
+          Online analysis shares selected public property details, price and size. Your saved address,
+          display name and notes are not included as identity fields. Add only public city, locality
+          or project names in the property details before requesting analysis.
+        </p>
         <button
           type="button"
           className="btn-primary mt-4 w-full sm:w-auto"
@@ -242,7 +247,7 @@ export default function AnalyzerView({
       {loading && (
         <div className="mb-6 flex items-center gap-3 rounded-2xl border border-navy-100 bg-white p-5 text-sm text-navy-700 shadow-soft">
           <Loader2 size={20} className="animate-spin text-gold-600" />
-          विश्लेषण चालू है... कई स्रोतों की जाँच हो रही है, इसमें थोड़ा समय लग सकता है।
+          विश्लेषण सेवा से परिणाम की प्रतीक्षा हो रही है। इसमें थोड़ा समय लग सकता है।
         </div>
       )}
 

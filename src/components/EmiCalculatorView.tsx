@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Calculator, Info } from 'lucide-react';
-import { calculateEmi } from '@/lib/calculations';
+import { calculateEmi, isValidEmiInput } from '@/lib/calculations';
 import { formatCurrency, formatPct } from '@/lib/format';
 
 export default function EmiCalculatorView({ onBack }: { onBack: () => void }) {
@@ -9,14 +9,18 @@ export default function EmiCalculatorView({ onBack }: { onBack: () => void }) {
   const [tenure, setTenure] = useState('20');
 
   const result = useMemo(() => {
-    const loan = parseFloat(amount) || 0;
-    const annualRate = parseFloat(rate) || 0;
-    const years = parseFloat(tenure) || 0;
-    return { ...calculateEmi(loan, annualRate, years), loan };
+    if (!amount.trim() || !rate.trim() || !tenure.trim()) return null;
+    const loan = Number(amount);
+    const annualRate = Number(rate);
+    const years = Number(tenure);
+    if (!isValidEmiInput(loan, annualRate, years)) return null;
+    const calculated = calculateEmi(loan, annualRate, years);
+    if (!calculated.months) return null;
+    return { ...calculated, loan };
   }, [amount, rate, tenure]);
 
-  const principalPct = result.totalRepayment > 0 ? (result.loan / result.totalRepayment) * 100 : 0;
-  const interestPct = result.totalRepayment > 0 ? 100 - principalPct : 0;
+  const principalPct = result && result.totalRepayment > 0 ? (result.loan / result.totalRepayment) * 100 : 0;
+  const interestPct = result && result.totalRepayment > 0 ? 100 - principalPct : 0;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6">
@@ -75,6 +79,7 @@ export default function EmiCalculatorView({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
+      {result ? (
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div className="card p-5">
           <p className="text-sm text-slate-500">Monthly EMI</p>
@@ -135,6 +140,13 @@ export default function EmiCalculatorView({ onBack }: { onBack: () => void }) {
           </div>
         </div>
       </div>
+
+      ) : (
+        <p role="status" className="mt-5 rounded-xl bg-gold-50 p-4 text-sm text-gold-900">
+          Enter a valid loan amount and non-negative interest rate, with a positive tenure
+          of at least one payment month, to calculate EMI.
+        </p>
+      )}
 
       <div className="mt-4 flex items-start gap-2 rounded-xl bg-gold-50 p-4 text-sm text-gold-900">
         <Info size={18} className="mt-0.5 shrink-0" />

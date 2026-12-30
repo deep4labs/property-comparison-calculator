@@ -20,12 +20,31 @@ export interface AnalyzerInput {
 }
 
 export function inputFromProperty(p: Property): AnalyzerInput {
+  // Legacy saved records can normalize address into locality and display
+  // nickname into projectName. Never use those private aliases as identity.
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  const privateMarkers = [p.address, p.name, p.notes, p.id]
+    .map(value => normalize(value || ''))
+    .filter(Boolean);
+  const publicField = (value: string) => {
+    const clean = (value || '').trim();
+    const normalized = normalize(clean);
+    if (privateMarkers.some(marker => normalized === marker ||
+      (marker.length >= 4 && normalized.includes(marker)))) return '';
+    return clean;
+  };
+  const identity = {
+    city: publicField(p.city),
+    locality: publicField(p.locality),
+    projectName: publicField(p.projectName),
+  };
+  if (!identity.city && !identity.locality && !identity.projectName) {
+    throw new Error('Add a public city, locality or project name in the property details before online analysis. Private address and saved name are not sent.');
+  }
   return {
-    city: p.city || p.location || p.address,
-    locality: p.locality || p.location || p.address,
-    projectName: p.projectName || p.name,
-    builderName: p.builderName,
-    reraNumber: p.reraNumber,
+    ...identity,
+    builderName: publicField(p.builderName),
+    reraNumber: publicField(p.reraNumber),
     registryStatus: p.registryStatus,
     possessionStatus: p.possessionStatus,
     propertyType: p.type,
