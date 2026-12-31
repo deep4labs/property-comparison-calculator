@@ -22,5 +22,8 @@
         "period": 60
       }
     }
+  ],
+  "compatibility_flags": [
+    "fetch_redirect_error"
   ]
 }
