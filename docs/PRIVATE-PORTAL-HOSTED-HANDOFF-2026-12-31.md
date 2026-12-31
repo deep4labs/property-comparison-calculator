@@ -1,0 +1,5 @@
+# Private sample portal — hosted handoff
+
+Verified staging source `f69c7664d871c82952e3146a0267576f023eb3ff`, 15/15 Worker, 11/11 Chromium local HTTPS, 9/9 disposable Postgres-policy checks, plus 25 logic/backup and 62 public demo regression. No production changes.
+
+Current original Render bundle exposes public Supabase project endpoint `https://phwkupxviibbgahnrtae.supabase.co`; dashboard signed in via existing GitHub identity, exact project `Agyan360-Property-Comparison` in `Agyan360-access-control`, Free, main PRODUCTION; healthy Nano. Table Editor `public` shows `locality_analysis_cache` only, no `property_portal_members` table. No existing tables modified, no user invited or created. Cloudflare dashboard requires sign-in, user must select existing Google/GitHub method. Asked explicit approval for adding only new isolated `property_portal_members` table to existing project and free Cloudflare staging deployment, no change to existing cache/app/data. Await answer; do not create new paid project/table or deploy before approved. Never expose credentials. Existing public V2 remains live and is not a private portal.
