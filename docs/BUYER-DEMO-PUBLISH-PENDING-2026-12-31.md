@@ -1,0 +1,3 @@
+# Buyer decision V2 public candidate
+
+Staging tested source 8fa6cd950ebc07ffed4041e6ad254eed8fa3679d. Agency proposed commit `682381c12cf0ba7a330217e5447aead9d372b76e`, base main `9dd277cd98653ff84d1404ebda3f662583c6a889`, tree `9b3342409733cc7e8b36bf5763cafe8cc2844c52`. Three changed/new files only under demos/property-comparison/ (index and two new hashed assets; old assets retained for stale cached HTML). Public update denied pending explicit approval to publish the V2 sample build. No update made; existing sample original remains live. Do not bypass rejection. After explicit approval verify main still base, update exact ref CAS then HTTP 200 and exact byte readback of the three files. Actual real-app/hosted gateway untouched.
