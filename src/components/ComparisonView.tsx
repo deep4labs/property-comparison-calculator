@@ -1,3 +1,5 @@
+import BuyerDecisionComparison from './BuyerDecisionComparison';
+import { PROFILES, type Profile, type Group } from '@/lib/buyerDecision';
 import { useMemo, useState } from 'react';
 import { DEMO_MODE } from '@/lib/demoMode';
 import {
@@ -50,6 +52,8 @@ export default function ComparisonView({ properties, onBack, onReset, onAnalyzer
     bestRentalYield: 1,
   });
   const [shared, setShared] = useState(false);
+  const [profile,setProfile]=useState<Profile>('investment');
+  const [decisionWeights,setDecisionWeights]=useState<Record<Group,number>>({...PROFILES.investment});
 
   const scored: ScoredProperty[] = useMemo(
     () => scoreProperties(properties, weights),
@@ -105,16 +109,17 @@ export default function ComparisonView({ properties, onBack, onReset, onAnalyzer
         </div>
       </div>
 
+      <BuyerDecisionComparison properties={properties} profile={profile} weights={decisionWeights} onProfile={p=>{setProfile(p);setDecisionWeights({...PROFILES[p]})}} onWeight={(g,n)=>setDecisionWeights(w=>({...w,[g]:n}))} />
       {best && (
         <div className="mb-6 rounded-2xl border border-gold-300 bg-gold-50 p-5 animate-fade-in-up">
           <div className="flex items-start gap-3">
             <Award size={24} className="mt-0.5 shrink-0 text-gold-600" />
             <div>
               <p className="font-display text-lg font-bold text-navy-900">
-                Best match: {best.property.name || 'Untitled Property'}
+                Basic financial comparison: {best.property.name || 'Untitled Property'}
               </p>
               <p className="mt-1 text-sm text-gold-900/80">
-                Score {Math.round(best.totalScore)}/100 based on your selected priorities. This is a
+                Quick score {Math.round(best.totalScore)}/100 based on the six basic metrics below. This is a
                 data-based comparison result only — not a legal verification or a recommendation
                 that the property is safe to buy.
               </p>
@@ -229,7 +234,9 @@ export default function ComparisonView({ properties, onBack, onReset, onAnalyzer
             generateReport(
               scored,
               weights as unknown as Record<string, number>,
-              best?.property
+              best?.property,
+              decisionWeights,
+              profile
             )
           }
         >

@@ -75,8 +75,8 @@ export default function App() {
 
   const addDemoExamples = () => {
     if (!DEMO_MODE || properties.length) return;
-    const first: Property = { ...emptyProperty(), name: 'Sample Apartment A', location: 'Illustrative locality A', price: 5000000, area: 1000, bedrooms: 2, bathrooms: 2, downPayment: 1500000, monthlyRent: 18000, parking: true, facilities: ['School', 'Market / Mall'] };
-    const second: Property = { ...emptyProperty(), name: 'Sample Apartment B', location: 'Illustrative locality B', price: 6200000, area: 1300, bedrooms: 3, bathrooms: 2, downPayment: 1800000, monthlyRent: 23000, parking: true, facilities: ['Hospital', 'Park', 'Metro / Bus'] };
+    const first: Property = { ...emptyProperty(), name: 'Sample Apartment A', location: 'Illustrative locality A', price: 5000000, area: 1000, bedrooms: 2, bathrooms: 2, downPayment: 1500000, monthlyRent: 18000, parking: true, facilities: ['School', 'Market / Mall'], buyerDecision:{measurements:{roadWidthM:9,employmentMin:35,transportMin:15,marketMin:5,schoolMin:8,hospitalMin:15,parkMin:10,vacancyMonths:1,monthlyOperatingCost:1800,annualOwnerCosts:10000},conditions:{water:'yes',drainage:'unknown',electricity:'yes',sewer:'yes',traffic:'no',parking:'yes',rentDemand:'yes'},rentBasis:'Fictional sample, not a real listing',measurementBasis:'Illustrative only'} };
+    const second: Property = { ...emptyProperty(), name: 'Sample Apartment B', location: 'Illustrative locality B', price: 6200000, area: 1300, bedrooms: 3, bathrooms: 2, downPayment: 1800000, monthlyRent: 23000, parking: true, facilities: ['Hospital', 'Park', 'Metro / Bus'], buyerDecision:{measurements:{roadWidthM:18,employmentMin:20,transportMin:8,marketMin:12,schoolMin:15,hospitalMin:8,parkMin:5,vacancyMonths:1.5,monthlyOperatingCost:2500,annualOwnerCosts:12000},conditions:{water:'yes',drainage:'unknown',electricity:'yes',sewer:'yes',traffic:'yes',parking:'yes',rentDemand:'yes'},rentBasis:'Fictional sample, not a real listing',measurementBasis:'Illustrative only'} };
     persist([first, second]);
   };
 

@@ -1,3 +1,5 @@
+import type { BuyerDecision } from './lib/buyerDecision';
+
 export type PropertyType = 'Flat' | 'Apartment' | 'Plot' | 'House' | 'Villa' | 'Commercial';
 export type AreaUnit = 'sq.ft.' | 'sq.yd.' | 'sq.m.';
 
@@ -53,6 +55,7 @@ export interface Property {
   registryStatus: RegistryStatus;
   mapsLink: string;
   createdAt: string;
+  buyerDecision?: BuyerDecision;
 }
 
 export const PROPERTY_TYPES: PropertyType[] = ['Flat', 'Apartment', 'Plot', 'House', 'Villa', 'Commercial'];

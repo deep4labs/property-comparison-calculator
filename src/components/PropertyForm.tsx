@@ -1,3 +1,5 @@
+import BuyerDecisionForm from './BuyerDecisionForm';
+import { decisionOf, validateDecision } from '@/lib/buyerDecision';
 import { useState } from 'react';
 import { DEMO_MODE } from '@/lib/demoMode';
 import { X, ImagePlus, Trash2 } from 'lucide-react';
@@ -73,6 +75,7 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
     if (!form.location.trim()) errs.location = 'Location is required';
     if (!form.price || form.price <= 0) errs.price = 'Enter a valid total price';
     if (!form.area || form.area <= 0) errs.area = 'Enter a valid area';
+    try { validateDecision(form.buyerDecision); } catch { errs.buyerDecision = 'Check buyer decision fields and review dates.'; }
     if (form.downPayment > form.price)
       errs.downPayment = 'Down payment cannot exceed the total price';
     if (form.price > form.downPayment) {
@@ -284,6 +287,8 @@ export default function PropertyForm({ initial, onSave, onCancel }: Props) {
         </div>
       </fieldset>
 
+      <BuyerDecisionForm value={decisionOf(form)} onChange={v=>set('buyerDecision',v)} />
+      {errors.buyerDecision && <p role="alert" className="text-red-700">{errors.buyerDecision}</p>}
       <fieldset className="card mb-4 p-5">
         <legend className="px-1 font-display text-sm font-bold uppercase tracking-wide text-gold-700">
           Financing & Costs

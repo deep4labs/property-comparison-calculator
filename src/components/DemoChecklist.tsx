@@ -1,3 +1,4 @@
+import { LEGAL_CHECKS } from '@/lib/buyerDecision';
 import { ArrowLeft, ShieldCheck, ExternalLink } from 'lucide-react';
 import { PHASE_ONE_LAND_SOURCES } from '@/lib/stateLandSources';
 
@@ -16,6 +17,7 @@ export default function DemoChecklist({ onBack }: { onBack: () => void }) {
           <li>Compare total acquisition cost, loan terms, maintenance and realistic rental assumptions.</li>
         </ol>
       </section>
+      <section className="card mt-4 p-5"><h2 className="font-display text-lg font-bold text-navy-900">Papers to obtain and official checks</h2><p className="mt-2 text-sm text-slate-600">This is a checklist, not a legal clearance or litigation verdict. Verify the exact property and promoter with qualified counsel.</p><div className="mt-4 space-y-3">{LEGAL_CHECKS.map(f=><article key={f.key} className="rounded-xl border border-slate-200 p-3"><h3 className="font-semibold text-navy-900">{f.label}</h3><p className="mt-1 text-sm text-slate-600">{f.papers}</p><div className="mt-2 flex flex-wrap gap-3">{f.links.map(([label,url])=><a key={url} href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-800 underline">{label}<ExternalLink size={12}/></a>)}</div></article>)}</div></section>
       <section className="card mt-4 p-5">
         <h2 className="font-display text-lg font-bold text-navy-900">Official land records portals</h2>
         <p className="mt-2 text-sm text-slate-600">These manually opened links are not an automated record search.</p>

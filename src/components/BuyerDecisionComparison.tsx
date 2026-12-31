@@ -1,0 +1,27 @@
+import { decisionComparison, decisionOf, investmentMetrics, GROUP_LABELS, PROFILES, LEGAL_CHECKS, MEASUREMENTS, CONDITIONS, type Group, type Profile } from '@/lib/buyerDecision';
+import type { Property } from '@/types';
+import { formatCurrency, formatPct } from '@/lib/format';
+
+export default function BuyerDecisionComparison({properties,profile,weights,onProfile,onWeight}:{properties:Property[];profile:Profile;weights:Record<Group,number>;onProfile:(p:Profile)=>void;onWeight:(g:Group,n:number)=>void}){
+ const result=decisionComparison(properties,weights);const groups=Object.keys(GROUP_LABELS) as Group[];
+ const rank=[...result.scored].sort((a,b)=>(b.score??-1)-(a.score??-1));
+ const cell=(v:number|null,f:(x:number)=>string)=>v===null?'Unknown':f(v);
+ return <section className="card p-4 sm:p-6 mb-6" aria-label="Buyer decision priorities">
+ <h2 className="font-display text-xl font-bold text-navy-900">Property buying priorities</h2>
+ <p className="text-sm text-slate-600 mt-1">Compare actual user-entered measurements and assumptions, not just loan or price. Legal papers remain a separate checklist.</p>
+ <div className="flex flex-wrap gap-2 mt-3">{(Object.keys(PROFILES) as Profile[]).map(p=><button key={p} type="button" aria-pressed={profile===p} onClick={()=>onProfile(p)} className={profile===p?'btn-primary':'btn-secondary'}>{p==='investment'?'Rental / investment':'Own residence'}</button>)}</div>
+ <div className="grid gap-3 sm:grid-cols-2 mt-4">{groups.map(g=><label key={g} className="rounded-xl border border-slate-200 p-3 text-sm font-semibold text-navy-800">{GROUP_LABELS[g]} <span className="float-right">{weights[g]} pts</span><input type="range" min={0} max={50} step={5} value={weights[g]} onChange={e=>onWeight(g,Number(e.target.value))} className="block w-full mt-2 accent-gold-600" aria-label={GROUP_LABELS[g]+' priority'}/></label>)}</div>
+ <p className="text-xs mt-2 text-slate-500">Weights adjust to your preference. Only comparable inputs known for every property are scored; relative scores are not valuations.</p>
+ <div className="rounded-xl bg-navy-50 p-3 my-4"><b>Provisional comparison:</b> {result.commonCount}/{result.totalCount} shared criteria; {Math.round(result.coverage)}% of priority weight represented. {result.commonCount===0?'Need more information.': 'Verify missing inputs before deciding.'}
+ <div className="grid gap-2 mt-2 sm:grid-cols-2">{rank.map(s=><div key={s.property.id} className="rounded-lg bg-white p-3"><b>{s.property.name}</b><p>{s.score===null?'Not yet scorable':Math.round(s.score)+'/100 provisional fit'}</p><p className="text-xs text-slate-600">Legal checklist: {s.reviewed}/{LEGAL_CHECKS.length} user-noted reviews; not independently verified.</p></div>)}</div></div>
+ <div className="overflow-x-auto"><table className="w-full min-w-[550px] text-sm"><thead><tr><th scope="col" className="p-2 text-left">Parameter</th>{properties.map(p=><th scope="col" key={p.id} className="p-2 text-left">{p.name}</th>)}</tr></thead><tbody>
+ {([['Gross yield on all-in cost','gross',formatPct],['Annual net operating income','annualNet',formatCurrency],['Net operating yield','netYield',formatPct],['Monthly cash flow after EMI','monthlyCashflow',formatCurrency]] as const).map(([label,k,f])=><tr key={k} className="border-t"><th scope="row" className="p-2 text-left">{label}</th>{properties.map(p=><td key={p.id} className="p-2">{cell(investmentMetrics(p)[k],f)}</td>)}</tr>)}
+ <tr className="border-t"><th scope="row" className="p-2 text-left">Expected monthly rent (input)</th>{properties.map(p=><td key={p.id} className="p-2">{p.monthlyRent>0?formatCurrency(p.monthlyRent):'Unknown'}</td>)}</tr>
+ {MEASUREMENTS.map(f=><tr key={f.key} className="border-t"><th scope="row" className="p-2 text-left">{f.label}</th>{properties.map(p=><td key={p.id} className="p-2">{cell(decisionOf(p).measurements?.[f.key]??null,n=>n.toLocaleString('en-IN')+' '+f.unit)}</td>)}</tr>)}
+ {CONDITIONS.map(f=><tr key={f.key} className="border-t"><th scope="row" className="p-2 text-left">{f.label}</th>{properties.map(p=><td key={p.id} className="p-2">{decisionOf(p).conditions?.[f.key]==='yes'?'Yes (entered)':decisionOf(p).conditions?.[f.key]==='no'?'No (entered)':'Unknown'}</td>)}</tr>)}
+ {groups.map(g=><tr key={g} className="border-t bg-navy-50"><th scope="row" className="p-2 text-left">{GROUP_LABELS[g]} relative score</th>{result.scored.map(s=><td key={s.property.id} className="p-2">{cell(s.groupScores[g],n=>Math.round(n)+'/100')}</td>)}</tr>)}
+ </tbody></table></div>
+ <h3 className="font-semibold text-navy-900 mt-5">Legal due diligence — independent checklist</h3><p className="text-xs text-slate-600">No automated dispute or clearance claim. Obtain the specified papers, consult qualified counsel and verify official records.</p>
+ <div className="grid gap-3 mt-3 sm:grid-cols-2">{LEGAL_CHECKS.map(f=><details key={f.key} className="rounded-xl border p-3"><summary className="cursor-pointer font-semibold text-sm">{f.label}</summary><p className="text-sm mt-2">{f.papers}</p>{f.links.map(([label,url])=><a key={url} className="block text-sm underline text-blue-800 mt-1" href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}{properties.map(p=>{const r=decisionOf(p).references?.[f.key];return <p key={p.id} className="text-xs mt-2">{p.name}: {r?.reviewed?'User noted review':'Not reviewed'}{r?.reference?' — '+r.reference:''}{r?.checkedOn?' ('+r.checkedOn+')':''}</p>})}</details>)}</div>
+ </section>;
+}

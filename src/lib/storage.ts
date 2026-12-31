@@ -1,3 +1,4 @@
+import { validateDecision } from './buyerDecision.ts';
 import type { Property } from '@/types';
 import { emptyProperty } from '../types.ts';
 
@@ -12,6 +13,8 @@ function normalizeProperty(value: unknown): Property | null {
   const location = String(raw.location || raw.locality || raw.address || '');
   const locality = String(raw.locality || location);
   const city = String(raw.city || '');
+  let buyerDecision: Property['buyerDecision'];
+  try { buyerDecision = validateDecision(raw.buyerDecision); } catch { buyerDecision = undefined; }
   return {
     ...defaults,
     ...raw,
@@ -29,6 +32,7 @@ function normalizeProperty(value: unknown): Property | null {
     facilities: Array.isArray(raw.facilities) ? raw.facilities.map(String) : [],
     imageUrls: Array.isArray(raw.imageUrls) ? raw.imageUrls.map(String) : [],
     createdAt: String(raw.createdAt || defaults.createdAt),
+    ...(buyerDecision===undefined ? { buyerDecision: undefined } : { buyerDecision }),
   } as Property;
 }
 

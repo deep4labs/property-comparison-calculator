@@ -1,0 +1,28 @@
+# Buyer decision assistant — user-requested continuation, 31 Dec 2026
+
+Extend the existing calculator rather than replace it. The public sample release remains stable; work in staging first. Preserve all current formulas, demo no-network guard and saved properties/backup compatibility. Goal: buying decision, not only EMI and gross yield.
+
+## Assessment sections
+1. Exact identity: state, locality, project/phase, promoter legal name, RERA ID, possession, ownership/registry type and unit configuration.
+2. Location & mobility: road width (metres; measured or documented), travel time to employment, public transport and arterial roads; site access; no sensitive demographic profiling. Population density, employment and public infrastructure only when sourced and relevant.
+3. Public amenities: travel time to market, school, hospital, transport, parks and daily essentials; site utility availability and reliability, traffic, noise, drainage/waterlogging, power backup and water/sewerage.
+4. Property/society: usable carpet area, age, condition, parking, lift/accessibility, security, common facilities, maintenance, possession.
+5. Investment: source and date of comparable rent (same size/sector/condition), expected monthly rent, vacancy months, recurring charges/taxes/maintenance, gross yield, net operating yield on all-in acquisition cost, debt service separately, monthly cashflow, liquidity/resale risk. Never invent rent, appreciation or vacancy. All assumptions explicit/unknown.
+6. Legal / developer due diligence as an independent mandatory gate: RERA registration and exact registered phase; court cases (case ID, exact party, jurisdiction, current status/order date), insolvency (NCLT/IBBI), title/ownership/encumbrance/authority dues, completion/occupancy certificate, permitted land use and possession. A pending case is not proof of wrongdoing; a disposed case is not necessarily a current restriction; registration is not legal clearance. No result or blocked search is not a negative certificate. Exact official evidence and scope; independent qualified legal review before purchase. Do not expose addresses/private identifiers beyond explicitly authorized lookup. No broad scraping/CAPTCHA bypass or paid source.
+
+## Source directory (official entry points, not verification of any particular property)
+- UP RERA: https://www.up-rera.in/ ; Haryana RERA Gurugram: https://haryanarera.gov.in/login/loginview/2 ; Haryana RERA Panchkula: https://www.haryanarera.gov.in/login/loginview/1
+- District/Subordinate courts: https://services.ecourts.gov.in/ecourtindia_v6/casestatus/ ; High courts: https://hcservices.ecourts.gov.in/hcservices/main.php ; Supreme Court: https://www.sci.gov.in/
+- NCLT order lookup: https://nclt.gov.in/order-cp-wise ; case status: https://efiling.nclt.gov.in/nclt/public/case_status.php
+- RERA Act: https://www.indiacode.nic.in/indiacode/handle/123456789/2158?view_type=browse ; state land portals and title/registry records as applicable.
+
+Evidence contract: source authority, exact record/case identifier, registered project/promoter identity, date checked, order/publication date, jurisdiction/phase, finding and matching basis. Distinguish human-entered notes, potential match, official reviewed record, no match in specified search, unavailable source. Only server-validated/document-reviewed records can be flagged confirmed; never treat a source URL alone, model assertion, name match or search snippet as verification. The local client demo is not authorized to perform live queries. Report results as estimates and coverage (unknowns, unable-to-verify), separate legal gate; show ranked comparison only on common known criteria.
+
+## User clarification (same call)
+Legal module is a document-and-source checklist, not an automated litigation finder or verdict. Give the buyer the papers to obtain, official portal and exact cross-check steps, and optional user-entered reference/notes/date. Do not assert disputes or no disputes. Show “not independently verified” and do not let ranking override necessary due diligence.
+
+## Staging QA
+- Implementation: buyerDecision optional validated schema, editable sections, residence and investment profiles with 100 default priority points (investment rental group 35), missing data excluded on common criteria only, observed conditions and actual-input net operating yield/cashflow, separate manual legal papers checklist with official links and user-entered review note/date. No model or provider claims in the public-safe sample mode. The old numeric six-metric comparison remains explicitly labeled basic, not a purchase verdict.
+- Legacy records/backups remain readable. Strict nested validation blocks forged `verified` fields and invalid dates. Demo CSP and separate storage unchanged. New report contains assumptions, common-data scoring and legal checklist, not legal clearance.
+- Actual QA: TypeScript and ESLint and Vite demo build passed; 11 buyer decision tests + 14 backup tests = 25/25; 62/62 actual headless Chromium checks at 390x844 and 1440x900 including form save, review evidence requirement, data persistence, profile switches, PDF print document, backup replay and zero external requests. No real data or live legal investigations. The prior published Pages release remains unchanged until this new build is authorized and verified.
+- Production/hosted legacy AI analyzer remains separate; before applying this change there, reconcile its unverified litigation/registry output to the manual checklist and disable unsupported legal claims, and test the existing hosted gateway. Do not claim live verification or deploy protected data.

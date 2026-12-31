@@ -1,3 +1,4 @@
+import { decisionComparison, decisionOf, GROUP_LABELS, LEGAL_CHECKS, investmentMetrics, type Group, type Profile } from './buyerDecision';
 import { formatCurrency, formatPct } from '@/lib/format';
 import { DEMO_MODE } from '@/lib/demoMode';
 import { areaLabel, type ScoredProperty } from '@/lib/calculations';
@@ -8,7 +9,9 @@ import type { Property } from '@/types';
 export function generateReport(
   scored: ScoredProperty[],
   priorities: Record<string, number>,
-  best: Property | undefined
+  best: Property | undefined,
+  decisionWeights?: Record<Group,number>,
+  profile?: Profile
 ): void {
   const win = window.open('', '_blank', 'width=900,height=700');
   if (!win) {
@@ -80,6 +83,16 @@ export function generateReport(
     .map(([k, w]) => `${labelFor(k)} (${w})`)
     .join(', ');
 
+  const decisionReport = decisionWeights ? (() => {
+    const r=decisionComparison(scored.map(s=>s.property),decisionWeights);
+    const fmt=(v:number|null,asMoney=false)=>v===null?'Unknown':asMoney?formatCurrency(v):formatPct(v);
+    const tableRow=(label:string,values:string[])=>`<tr><th>${esc(label)}</th>${values.map(x=>'<td>'+esc(x)+'</td>').join('')}</tr>`;
+    const dataRows=r.rows.map(row=>tableRow(row.label,row.values.map(v=>v===null?'Unknown':String(Math.round(v*100)/100)))).join('');
+    const groups=Object.keys(GROUP_LABELS) as Group[];
+    const groupRows=groups.map(g=>tableRow(GROUP_LABELS[g]+' ('+decisionWeights[g]+' pts)',r.scored.map(x=>x.groupScores[g]===null?'Unknown':Math.round(x.groupScores[g]!)+'/100'))).join('');
+    return `<h2>Buyer decision priorities — ${profile==='investment'?'Rental / investment':'Own residence'}</h2><p class="note">${r.commonCount}/${r.totalCount} shared criteria, ${Math.round(r.coverage)}% priority weight represented. Provisional scores only. Unknown inputs excluded for all properties.</p><table class="comparison"><tr><th>Parameter</th>${r.scored.map(s=>'<th>'+esc(s.property.name)+'</th>').join('')}</tr>${tableRow('Gross yield on all-in cost',r.scored.map(s=>fmt(investmentMetrics(s.property).gross)))}${tableRow('Net operating yield',r.scored.map(s=>fmt(investmentMetrics(s.property).netYield)))}${tableRow('Annual net operating income',r.scored.map(s=>fmt(investmentMetrics(s.property).annualNet,true)))}${tableRow('Monthly cash flow after EMI',r.scored.map(s=>fmt(investmentMetrics(s.property).monthlyCashflow,true)))}${dataRows}${groupRows}${tableRow('Provisional buyer fit',r.scored.map(x=>x.score===null?'Unknown':Math.round(x.score)+'/100'))}</table><h2>Legal due diligence — document checklist</h2><p class="note">No litigation or title verdict. Review papers with independent qualified counsel; user-entered references are not independently verified.</p>${LEGAL_CHECKS.map(f=>`<section class="card"><h3>${esc(f.label)}</h3><p>${esc(f.papers)}</p>${f.links.map(([label,url])=>`<p><a href="${esc(url)}">${esc(label)}</a></p>`).join('')}${r.scored.map(s=>{const x=decisionOf(s.property).references?.[f.key];return `<p>${esc(s.property.name)}: ${x?.reviewed?'User noted review':'Not reviewed'} ${esc(x?.reference||'')} ${esc(x?.checkedOn||'')}</p>`}).join('')}</section>`).join('')}<h2>Input references</h2>${r.scored.map(s=>`<p>${esc(s.property.name)} — Rent basis: ${esc(decisionOf(s.property).rentBasis||'Unknown')}; measurement basis: ${esc(decisionOf(s.property).measurementBasis||'Unknown')}</p>`).join('')}`;
+  })() : '';
+
   win.document.write(`<!doctype html>
 <html>
 <head>
@@ -115,11 +128,11 @@ export function generateReport(
   <p class="meta">Report generated on: <b>${date}</b></p>
   <p class="meta">Properties compared: <b>${scored.length}</b> &nbsp;|&nbsp; Priorities used: ${esc(priorityList || 'Default weighting')}</p>
 
-  <h2>Recommendation</h2>
+  <h2>Basic financial comparison</h2>
   <div class="winner">
     Based on the selected priorities, <b>${esc(bestName)}</b> scores highest with a match
     score of <b>${best ? Math.round(scored.find((s) => s.property.id === best.id)?.totalScore ?? 0) : 0}/100</b>.
-    This is a data-driven suggestion based only on the figures entered, not a legal or financial endorsement.
+    This is a basic numeric comparison based only on the figures entered, not a legal or financial endorsement.
   </div>
 
   <h2>Comparison Table</h2>
@@ -128,6 +141,7 @@ export function generateReport(
     ${comparisonRows}
   </table>
 
+  ${decisionReport}
   <h2>Property Details</h2>
   ${detailSections}
 

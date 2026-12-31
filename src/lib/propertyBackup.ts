@@ -1,3 +1,4 @@
+import { validateDecision } from './buyerDecision.ts';
 import {
   AREA_UNITS, PROPERTY_TYPES, POSSESSION_STATUSES, REGISTRY_STATUSES,
   type Property,
@@ -19,7 +20,7 @@ const NUMBER_KEYS = [
 ] as const;
 const ARRAY_KEYS = ['facilities', 'imageUrls'] as const;
 const ALL_KEYS = [...STRING_KEYS, ...NUMBER_KEYS, ...ARRAY_KEYS, 'parking'] as const;
-const KEY_SET = new Set<string>(ALL_KEYS);
+const KEY_SET = new Set<string>([...ALL_KEYS, 'buyerDecision']);
 
 export interface PropertyBackup {
   format: typeof BACKUP_FORMAT;
@@ -82,6 +83,7 @@ function validateProperty(value: unknown, index: number, rejectUnknown: boolean)
   }
   if (typeof value.parking !== 'boolean') fail('invalid parking');
   result.parking = value.parking;
+  if(value.buyerDecision !== undefined) { try { result.buyerDecision = validateDecision(value.buyerDecision); } catch { fail('invalid buyer decision fields'); } }
   const p = result as unknown as Property;
   if (!p.id.trim() || p.id.length > 128 || Array.from(p.id).some((c) => c.charCodeAt(0) < 32)) fail('invalid identifier');
   if (!p.name.trim() || !p.location.trim() || p.price <= 0 || p.area <= 0) {
