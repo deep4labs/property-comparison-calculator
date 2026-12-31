@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
         .replace(/<link[^>]*href="https:\/\/fonts\.googleapis\.com[^"]*"[^>]*\/?>/g, '')
         .replace(/<link[^>]*href="https:\/\/fonts\.gstatic\.com[^"]*"[^>]*\/?>/g, '')
         .replace(/<meta property="og:(url|image)"[^>]*>/g, '')
-        .replace('<head>', `<head>\n<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${mode === 'intelligence' ? 'https://tile.openstreetmap.org' : ''}; font-src 'self'; object-src 'none'; frame-src 'none'; form-action ${mode === 'portal' ? "'self'" : "'none'"}; base-uri 'none'" />`)
+        .replace('<head>', `<head>\n<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ${mode === 'intelligence' ? 'https://overpass.private.coffee' : "'none'"}; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${mode === 'intelligence' ? 'https://tile.openstreetmap.org' : ''}; font-src 'self'; object-src 'none'; frame-src 'none'; form-action ${mode === 'portal' ? "'self'" : "'none'"}; base-uri 'none'" />`)
         .replace('<title>', '<title>Client Demo · ');
     },
   }] : [])],

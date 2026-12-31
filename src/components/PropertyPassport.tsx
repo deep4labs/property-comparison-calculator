@@ -1,6 +1,7 @@
 import {lazy,Suspense,useMemo,useState} from 'react';
 import type {Property} from '@/types';
 import {CITY_SOURCES,parsePin,mapPinUrl,directionsUrl,nearbyUrl,osmPinUrl,type Pin} from '@/lib/propertyPassport';
+import NearbyInfrastructure from './NearbyInfrastructure';
 import ReraReferenceLookup from './ReraReferenceLookup';
 const PassportMap=lazy(()=>import('./PassportMap'));
 type Entry={lat:string;lng:string;confirmed:boolean;city:number;rera:string;phase:string;municipal:string;date:string;recheckRequired:boolean};
@@ -26,5 +27,6 @@ export default function PropertyPassport({properties}:{properties:Property[]}){
  {([['rera','RERA registration / reference'],['phase','Exact project phase'],['municipal','Municipal building / approval ID'],['date','Record checked date']] as const).map(([key,label])=><label key={key} className="block mt-2 text-xs">{label}<input className="field-input" type={key==='date'?'date':'text'} value={e[key]} maxLength={120} onChange={x=>update(p.id,{[key]:x.target.value})}/></label>)}
  <ReraReferenceLookup key={p.id+':'+e.city} reference={e.rera} jurisdiction={e.city} onChoose={id=>update(p.id,{rera:id,phase:'',municipal:'',date:'',recheckRequired:true})}/>
  {e.recheckRequired&&<div className="mt-3 rounded bg-amber-50 p-2 text-xs text-amber-900"><p role="status">Pin changed: prior identity references need recheck. Notes retained.</p><button type="button" className="btn-secondary mt-2" disabled={!e.confirmed||!e.rera.trim()||!e.phase.trim()||!e.municipal.trim()||!e.date} onClick={()=>update(p.id,{recheckRequired:false})}>Mark references rechecked for this pin</button></div>}<p className="mt-3 rounded bg-gold-50 p-2 text-xs text-navy-800">{!e.recheckRequired&&e.rera&&e.phase&&e.municipal&&e.date&&e.confirmed?'References recorded by buyer; independently match all three identities. Not independently verified.':'Evidence incomplete — no adverse conclusion.'}</p></article>})}</div>
+ <NearbyInfrastructure pins={pins.filter(item=>entries[properties[item.index]?.id]?.confirmed)}/>
  <p className="mt-4 text-xs text-slate-500">Directions open Google Maps (no API key). Travel time and distance are not imported or calculated here. Official portals require current status and document checks. A dated reference match is not legal clearance; no automated legal conclusions.</p></section>;
 }
