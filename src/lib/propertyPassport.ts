@@ -3,7 +3,7 @@ export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 export const INDIA_RERA_DIRECTORY = 'https://www.mohua.gov.in/documents/acts-and-policies/rera-YDM4EzMtQWa';
 export const CITY_SOURCES = [
   {name:'Noida / Greater Noida / Ghaziabad', rera:'https://up-rera.in/', authority:'https://www.noidaauthorityonline.in/', office:'Noida Authority (confirm local jurisdiction)'},
-  {name:'Delhi', rera:INDIA_RERA_DIRECTORY, authority:'https://dda.gov.in/', office:'DDA (confirm MCD/NDMC jurisdiction)'},
+  {name:'Delhi', rera:'https://rera.delhi.gov.in/', authority:'https://dda.gov.in/', office:'DDA (confirm MCD/NDMC jurisdiction)'},
   {name:'Gurugram / Faridabad', rera:'https://haryanarera.gov.in/', authority:'https://www.gmda.gov.in/', office:'GMDA (confirm local jurisdiction)'},
   {name:'Mumbai', rera:'https://maharera.maharashtra.gov.in/', authority:'https://portal.mcgm.gov.in/irj/portal/anonymous/MyBMC-Building-ID?guest_user=english', office:'MyBMC Building ID (Mumbai municipal limits)'},
   {name:'Pune', rera:'https://maharera.maharashtra.gov.in/', authority:'https://www.pmc.gov.in/', office:'Pune Municipal Corporation (confirm jurisdiction)'},
@@ -11,7 +11,7 @@ export const CITY_SOURCES = [
   {name:'Hyderabad', rera:'https://rera.telangana.gov.in/SearchRegistryInfo', authority:'https://www.hmda.gov.in/DPMS/', office:'HMDA / TG-bPASS building permission guidance'},
   {name:'Chennai', rera:'https://rera.tn.gov.in/', authority:'https://www.chennaicorporation.gov.in/departments/town-planning/townPlaning.htm', office:'Greater Chennai Corporation town planning guidance'},
   {name:'Kolkata', rera:'https://rera.wb.gov.in/', authority:'https://www.kmcgov.in/', office:'Kolkata Municipal Corporation (confirm jurisdiction)'},
-  {name:'Ahmedabad', rera:INDIA_RERA_DIRECTORY, authority:'https://ahmedabadcity.gov.in/', office:'Ahmedabad Municipal Corporation (confirm jurisdiction)'},
+  {name:'Ahmedabad', rera:'https://gujrera.gujarat.gov.in/', authority:'https://ahmedabadcity.gov.in/', office:'Ahmedabad Municipal Corporation (confirm jurisdiction)'},
   {name:'Other city / state', rera:INDIA_RERA_DIRECTORY, authority:'', office:'Find the jurisdiction-specific authority independently'},
 ] as const;
 export function parsePin(lat:string,lng:string):Pin|null{

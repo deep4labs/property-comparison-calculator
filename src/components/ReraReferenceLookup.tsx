@@ -1,0 +1,25 @@
+import {useState} from 'react';
+import {DEMO_SNAPSHOT,findReraCandidates,findReraReference,validateReraSnapshot,type ReraRecord,type ReraSnapshot} from '@/lib/reraLookup';
+export default function ReraReferenceLookup({reference,jurisdiction,onChoose}:{reference:string;jurisdiction:number;onChoose:(id:string)=>void}){
+ const [query,setQuery]=useState(''),[search,setSearch]=useState(''),[snapshot,setSnapshot]=useState<ReraSnapshot|null>(null),[authorized,setAuthorized]=useState(false),[error,setError]=useState('');
+ const record=findReraReference(snapshot,reference),candidates=findReraCandidates(snapshot,search);
+ const permitted=jurisdiction===0||jurisdiction===1||jurisdiction===2||jurisdiction===3||jurisdiction===4||jurisdiction===5||jurisdiction===6||jurisdiction===7||jurisdiction===8||jurisdiction===9;
+ function result(r:ReraRecord){
+   const source=snapshot?.sources.find(s=>s.district===r.district);
+   return <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm"><p className="font-bold text-navy-900 break-words">{r.name}</p><p className="font-mono break-all">{r.id}</p><p>{r.district} · {r.type}</p>{source&&<p className="text-xs break-all">Source address: {source.url}</p>}</div>
+ }
+ return <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+ <h4 className="font-semibold text-navy-900">Official RERA reference lookup</h4>
+ {!snapshot?<><p className="mt-1 text-sm font-medium">Live authority connector not enabled.</p><p className="mt-1 text-sm">Official project tables were identified, but permission to reuse and link authority material must be secured where required. No government registry is redistributed in this preview. You may test the matching feature using clearly fictional records.</p>
+ <button type="button" className="btn-secondary mt-2" onClick={()=>{setSnapshot(DEMO_SNAPSHOT);setSearch('')}}>Try fictional reference lookup</button></>:<>
+ <p className="mt-1 text-sm font-semibold">{snapshot.synthetic?'Fictional sample only — not RERA data':'Owner-supplied permitted file — origin and current status not independently verified'}</p>
+ <p className="text-sm">File date: {snapshot.retrievedDate} · {snapshot.records.length.toLocaleString('en-IN')} references.</p>
+ {record?<div className="mt-3 space-y-2"><p role="status" className="font-semibold text-slate-800">Exact reference found in {snapshot.synthetic?'fictional test file':'imported dated file'}</p>{result(record)}<p className="text-sm text-slate-600">Match exact phase, promoter and address independently. This does not establish active registration, title or legal clearance.</p></div>:reference.trim()&&<p role="status" className="mt-2 rounded bg-amber-50 p-2 text-sm">No exact reference in loaded file. This does not mean unregistered or unlawful.</p>}
+ <label className="block mt-3 text-sm">Search project name (at least 4 characters)<input className="field-input mt-1" value={query} maxLength={120} onChange={e=>{setQuery(e.target.value);setSearch('')}}/></label>
+ <button type="button" className="btn-secondary mt-2" disabled={query.trim().length<4} onClick={()=>setSearch(query)}>Find project references</button>
+ {search&&<div className="mt-2 space-y-2">{candidates.length===0?<p role="status" className="text-sm">No matching names in loaded file.</p>:<><p className="text-sm">Possible matches (up to 8). Verify exact identity independently.</p>{candidates.map(r=><div key={r.id} className="space-y-1">{result(r)}<button type="button" className="btn-secondary" onClick={()=>onChoose(r.id)}>Use reference {r.id}</button></div>)}</>}</div>}
+ <button type="button" className="btn-secondary mt-2" onClick={()=>{setSnapshot(null);setSearch('');setQuery('')}}>Clear loaded references</button></>}
+ {permitted&&<details className="mt-3"><summary className="text-sm font-semibold">Import an authorised reference file</summary><p className="text-sm mt-2">Only import a JSON reference file for which the authority has granted reuse permission or which has a suitable open-data licence. No personal or contact data. The file stays in this browser session; no upload or persistence.</p><label className="flex gap-2 mt-2 text-sm"><input type="checkbox" checked={authorized} onChange={e=>{setAuthorized(e.target.checked);setError('');if(!e.target.checked)setSnapshot(null)}}/> I have permission to use this reference file.</label><input type="file" aria-label="Authorised reference file" accept=".json,application/json" className="mt-2 max-w-full text-sm" disabled={!authorized} onChange={async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{if(f.size>5_000_000)throw new Error('File exceeds 5 MB');const data=validateReraSnapshot(JSON.parse(await f.text()));setSnapshot(data);setQuery('');setSearch('');setError('')}catch(ex){setError(ex instanceof Error?ex.message:'Invalid reference file');setSnapshot(null)}}}/>{error&&<p role="alert" className="mt-2 text-sm text-red-800">{error}</p>}</details>}
+ <p className="mt-2 text-xs text-slate-600">No live registry access or municipal verification. Do not treat a match or missing ID as legal advice.</p>
+ </div>
+}

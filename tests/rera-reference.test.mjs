@@ -1,0 +1,17 @@
+import {build} from 'esbuild';import assert from 'node:assert/strict';
+const b=await build({entryPoints:['src/lib/reraLookup.ts'],bundle:true,write:false,format:'esm',platform:'node'});
+const {DEMO_SNAPSHOT,findReraReference,findReraCandidates,validateReraSnapshot}=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
+assert.equal(findReraReference(DEMO_SNAPSHOT,'qa-demo-001').id,'QA-DEMO-001');
+assert.equal(findReraReference(DEMO_SNAPSHOT,'UPRERAPRJ918'),undefined);
+assert.equal(findReraCandidates(DEMO_SNAPSHOT,'Demo Apartment').length,2);
+assert.equal(findReraCandidates(DEMO_SNAPSHOT,'a').length,0);
+assert.equal(findReraReference(null,'QA-DEMO-001'),undefined);
+const valid={retrievedDate:'2026-12-31',sources:[{district:'QA District',url:'https://up-rera.in/',count:1}],records:[{id:'QA-001',name:'Fictional Project',district:'QA District',type:'Residential',contact:'discard me'}]};
+assert.equal(validateReraSnapshot(valid).records[0].id,'QA-001');
+assert.equal('contact' in validateReraSnapshot(valid).records[0],false);
+assert.throws(()=>validateReraSnapshot({...valid,sources:[{...valid.sources[0],url:'https://evil.example/'}]}),/official/);
+assert.throws(()=>validateReraSnapshot({...valid,records:[...valid.records,...valid.records]}),/duplicate/);
+assert.throws(()=>validateReraSnapshot({...valid,retrievedDate:'9999-12-31'}),/date/);
+assert.throws(()=>validateReraSnapshot({...valid,sources:[{...valid.sources[0],count:2}]}),/count/);
+assert.throws(()=>validateReraSnapshot({...valid,records:[{...valid.records[0],name:'<script>'}]}),/Invalid/);
+console.log('12 reference lookup and import checks passed (fictional fixtures, no network)');
