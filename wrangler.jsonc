@@ -1,0 +1,26 @@
+{
+  "name": "agyan-property-private-portal-staging",
+  "main": "private-portal/worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist-portal",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "SUPABASE_URL": "https://phwkupxviibbgahnrtae.supabase.co"
+  },
+  "ratelimits": [
+    {
+      "name": "LOGIN_LIMITER",
+      "namespace_id": "10312026",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ]
+}
