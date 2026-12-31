@@ -2,7 +2,7 @@ import { validateDecision } from './buyerDecision.ts';
 import type { Property } from '@/types';
 import { emptyProperty } from '../types.ts';
 
-import { DEMO_MODE, PORTAL_MODE } from './demoMode.ts';
+import { DEMO_MODE, PORTAL_MODE, INTELLIGENCE_MODE } from './demoMode.ts';
 
 function storageKey() {
   if (PORTAL_MODE) {
@@ -10,6 +10,7 @@ function storageKey() {
     if (!/^[0-9a-f]{64}$/.test(scope)) throw new Error('Private portal scope unavailable');
     return 'agyan360_property_portal_sample_v1:' + scope;
   }
+  if (INTELLIGENCE_MODE) return 'agyan360_property_intelligence_sample_v3';
   return DEMO_MODE ? 'agyan360_property_calculator_client_demo_v1' : 'agyan360_properties_v1';
 }
 

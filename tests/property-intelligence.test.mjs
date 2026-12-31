@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {parsePin,mapPinUrl,osmPinUrl,osmEmbedUrl,directionsUrl,nearbyUrl,CITY_SOURCES} from '../src/lib/propertyPassport.ts';
+let n=0;const check=(ok,label)=>{assert.ok(ok,label);console.log('PASS '+label);n++};
+for(const [a,b] of [['','77'],['0',''],['NaN','77'],['91','77'],['28','181'],['Infinity','77']])check(parsePin(a,b)===null,'reject invalid coordinate '+a+'/'+b);
+const p=parsePin('28.5355','77.391');check(!!p,'valid sample pin');
+check(new URL(mapPinUrl(p)).searchParams.get('query')==='28.5355,77.391','Google pin exact coordinates');
+check(new URL(osmPinUrl(p)).searchParams.get('mlat')==='28.5355','OpenStreetMap exact coordinates');
+check(new URL(osmEmbedUrl(p)).searchParams.get('marker')==='28.5355,77.391','OSM embed single marker');
+check(directionsUrl(p,'')===null,'empty destination rejected');
+const d=new URL(directionsUrl(p,'Noida & Sector 62'));check(d.searchParams.get('destination')==='Noida & Sector 62'&&d.searchParams.get('origin')==='28.5355,77.391','shared destination encoded safely');
+check(new URL(nearbyUrl(p,'hospitals')).searchParams.get('query').includes('28.5355,77.391'),'nearby search anchored to property');
+check(CITY_SOURCES.length>=10,'national source directory');check(CITY_SOURCES.find(s=>s.name==='Hyderabad').rera.includes('telangana.gov.in'),'Hyderabad exact official RERA');
+check(CITY_SOURCES.find(s=>s.name==='Mumbai').authority.includes('MyBMC-Building-ID'),'Mumbai building ID separate');
+console.log(n+' checks passed');

@@ -1,7 +1,8 @@
 import BuyerDecisionComparison from './BuyerDecisionComparison';
 import { PROFILES, type Profile, type Group } from '@/lib/buyerDecision';
 import { useMemo, useState } from 'react';
-import { DEMO_MODE } from '@/lib/demoMode';
+import { DEMO_MODE, INTELLIGENCE_MODE } from '@/lib/demoMode';
+import PropertyPassport from './PropertyPassport';
 import {
   TrendingDown,
   Ruler,
@@ -109,6 +110,7 @@ export default function ComparisonView({ properties, onBack, onReset, onAnalyzer
         </div>
       </div>
 
+      {INTELLIGENCE_MODE && <PropertyPassport properties={properties} />}
       <BuyerDecisionComparison properties={properties} profile={profile} weights={decisionWeights} onProfile={p=>{setProfile(p);setDecisionWeights({...PROFILES[p]})}} onWeight={(g,n)=>setDecisionWeights(w=>({...w,[g]:n}))} />
       {best && (
         <div className="mb-6 rounded-2xl border border-gold-300 bg-gold-50 p-5 animate-fade-in-up">
