@@ -1,0 +1,41 @@
+name: Private property portal one-time staging deployment
+on:
+  push:
+    branches:
+      - deploy/property-private-portal-20261231
+    paths:
+      - .github/workflows/private-portal-deploy.yml
+permissions:
+  contents: read
+concurrency:
+  group: property-private-portal-one-time
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/deploy/property-private-portal-20261231'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: property-private-portal
+    steps:
+      - name: Check out verified source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1ef9388a4a56308f8d2982e1cb091e6cb481f4a8
+          persist-credentials: false
+      - name: Verify exact source and build
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "1ef9388a4a56308f8d2982e1cb091e6cb481f4a8"
+          npm ci
+          npm run build -- --mode portal --base / --outDir dist-portal
+      - name: Deploy only the isolated private portal
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PROPERTY_PRIVATE_CF_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 0215b3bc898521b393d49e11606d0b0c
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}"
+          test "$(git rev-parse HEAD)" = "1ef9388a4a56308f8d2982e1cb091e6cb481f4a8"
+          npx --yes wrangler@4.177.0 deploy --config wrangler.jsonc
