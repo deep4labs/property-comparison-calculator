@@ -20,12 +20,12 @@ jobs:
       - name: Check out verified source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 1ef9388a4a56308f8d2982e1cb091e6cb481f4a8
+          ref: 29a93b073ee9e7710dfeccb5e02784c9a49057e7
           persist-credentials: false
       - name: Verify exact source and build
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "1ef9388a4a56308f8d2982e1cb091e6cb481f4a8"
+          test "$(git rev-parse HEAD)" = "29a93b073ee9e7710dfeccb5e02784c9a49057e7"
           npm ci
           npm run build -- --mode portal --base / --outDir dist-portal
       - name: Deploy only the isolated private portal
@@ -37,5 +37,5 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${CLOUDFLARE_API_TOKEN:-}"
-          test "$(git rev-parse HEAD)" = "1ef9388a4a56308f8d2982e1cb091e6cb481f4a8"
+          test "$(git rev-parse HEAD)" = "29a93b073ee9e7710dfeccb5e02784c9a49057e7"
           npx --yes wrangler@4.177.0 deploy --config wrangler.jsonc
