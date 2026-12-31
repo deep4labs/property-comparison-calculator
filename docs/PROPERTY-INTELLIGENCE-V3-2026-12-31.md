@@ -14,3 +14,8 @@ Owner approved a free, no-billing map alternative after Google Maps demo console
 ## Tests
 `node --experimental-strip-types tests/property-intelligence.test.mjs`
 `node --experimental-strip-types tests/property-intelligence-browser.test.mjs` with Playwright/Chromium installed. 16 unit assertions and 22 browser assertions passed against deliberately mocked provider responses at 390 and 1280 px. V3 map provider not requested until explicit action. No other external calls. No auth or deployment change.
+
+## Follow-up identity safeguards
+- If a buyer moves an existing pin, previously entered RERA/phase/municipal references and date are retained but marked for recheck. Confirming the new pin alone cannot clear that status; buyer explicitly marks recheck after confirming pin and entering all references. The app still does not independently verify any source. Illustrative pins now use fixed precision.
+- Typecheck/build plus 16 logic and 30 simulated-provider browser checks passed. Includes eight added recheck/preservation assertions at 390/1280px.
+- Actual ordinary Chromium provider probe (no mocked map responses, no paid calls): OpenFreeMap style returned net::ERR_EMPTY_RESPONSE; both OpenStreetMap iframe requests also returned net::ERR_EMPTY_RESPONSE. Primary UI now correctly reports partially/unavailable map tiles even after style load instead of claiming map ready. No actual live tile rendering verified. Keep external map links and manual references usable, no production or private V2 deployment change.
