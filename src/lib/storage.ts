@@ -2,9 +2,16 @@ import { validateDecision } from './buyerDecision.ts';
 import type { Property } from '@/types';
 import { emptyProperty } from '../types.ts';
 
-import { DEMO_MODE } from './demoMode.ts';
+import { DEMO_MODE, PORTAL_MODE } from './demoMode.ts';
 
-const STORAGE_KEY = DEMO_MODE ? 'agyan360_property_calculator_client_demo_v1' : 'agyan360_properties_v1';
+function storageKey() {
+  if (PORTAL_MODE) {
+    const scope = typeof document === 'undefined' ? '' : document.querySelector<HTMLMetaElement>('meta[name=agyan-portal-scope]')?.content || '';
+    if (!/^[0-9a-f]{64}$/.test(scope)) throw new Error('Private portal scope unavailable');
+    return 'agyan360_property_portal_sample_v1:' + scope;
+  }
+  return DEMO_MODE ? 'agyan360_property_calculator_client_demo_v1' : 'agyan360_properties_v1';
+}
 
 function normalizeProperty(value: unknown): Property | null {
   if (!value || typeof value !== 'object') return null;
@@ -38,7 +45,7 @@ function normalizeProperty(value: unknown): Property | null {
 
 export function loadProperties(): Property[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey());
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -50,7 +57,7 @@ export function loadProperties(): Property[] {
 
 export function saveProperties(properties: Property[]): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(properties));
+    localStorage.setItem(storageKey(), JSON.stringify(properties));
     return true;
   } catch {
     return false;
@@ -62,11 +69,11 @@ export function saveProperties(properties: Property[]): boolean {
 // provide cross-tab transactions, so avoid deliberately concurrent writes.
 export function saveImportedProperties(expected: readonly Property[], next: Property[]): boolean {
   try {
-    const persisted = localStorage.getItem(STORAGE_KEY);
+    const persisted = localStorage.getItem(storageKey());
     if (persisted !== JSON.stringify(expected) && !(persisted === null && expected.length === 0)) {
       return false;
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(storageKey(), JSON.stringify(next));
     return true;
   } catch {
     return false;

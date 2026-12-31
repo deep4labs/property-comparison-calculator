@@ -1,0 +1,11 @@
+{
+  "name": "agyan-property-private-portal-staging",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {"directory":"../dist-portal", "binding":"ASSETS", "run_worker_first":true},
+  "ratelimits": [{"name":"LOGIN_LIMITER", "namespace_id":"CHANGE_TO_UNIQUE_ACCOUNT_NUMBER", "simple":{"limit":5,"period":60}}]
+  // Owner must verify existing Supabase project and configure SUPABASE_URL and
+  // SUPABASE_PUBLISHABLE_KEY as Worker configuration. Do not place any credentials here.
+}

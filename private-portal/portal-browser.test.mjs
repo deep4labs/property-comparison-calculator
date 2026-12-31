@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {resolve,sep,extname} from 'node:path';
+import {createRequire} from 'node:module';
+import {handle} from './worker.mjs';
+import {fixture} from './fixture.mjs';
+import https from 'node:https';
+import {readFileSync} from 'node:fs';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const f=fixture(),root=resolve('dist-portal');let calls=0,foreign=0,checks=0;
+f.env.ASSETS.fetch=async req=>{const p=resolve(root,new URL(req.url).pathname.slice(1));if(!p.startsWith(root+sep))return new Response('not found',{status:404});try{return new Response(await readFile(p),{headers:{'content-type':{'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'}[extname(p)]||'application/octet-stream'}})}catch{return new Response('not found',{status:404})}};
+const server=https.createServer({key:readFileSync(process.env.QA_TLS_KEY||'/tmp/property-portal-tls/key.pem'),cert:readFileSync(process.env.QA_TLS_CERT||'/tmp/property-portal-tls/cert.pem')},async(req,res)=>{try{const chunks=[];for await(const chunk of req)chunks.push(chunk);const opts={method:req.method,headers:req.headers};if(!['GET','HEAD'].includes(req.method))opts.body=Buffer.concat(chunks);const r=await handle(new Request(origin+req.url,opts),f.env,f.provider);calls++;res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))}catch(err){console.error(err.message);res.writeHead(500);res.end('fixture error')}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='https://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,headless:true,args:['--no-sandbox','--disable-background-networking','--no-proxy-server']});
+const verify=(v,s)=>{assert.ok(v,s);console.log('PASS '+s);checks++};
+try{const ctx=await browser.newContext({viewport:{width:390,height:844},ignoreHTTPSErrors:true,serviceWorkers:'block'});await ctx.route('**/*',async route=>{if(!route.request().url().startsWith(origin+'/')){foreign++;return route.abort()}return route.continue()});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const signIn=async(email,password)=>{await page.getByLabel('Email').fill(email);await page.getByLabel('Password').fill(password);await page.getByRole('button',{name:'Sign in'}).click()};
+await page.goto(origin+'/');await page.getByRole('heading',{name:'Property Comparison · Private demo'}).waitFor();verify(page.url().endsWith('/login'),'anonymous redirect');
+await signIn('a@example.test','wrong');await page.getByRole('alert').waitFor();verify(await page.getByRole('alert').isVisible(),'wrong password rejected');
+await signIn('a@example.test','fixture-pass');await page.getByText('Private portal · Sample data only.').waitFor();verify(await page.getByRole('button',{name:'Load sample properties'}).isVisible(),'approved A authenticates');
+await page.getByRole('button',{name:'Load sample properties'}).click();await page.getByRole('heading',{name:'Sample Apartment B'}).waitFor();verify(await page.getByRole('heading',{name:'Sample Apartment A'}).isVisible(),'A saves samples');const aScope=await page.locator('meta[name=agyan-portal-scope]').getAttribute('content');
+await page.getByRole('button',{name:'Sign out'}).click();await page.getByRole('heading',{name:'Property Comparison · Private demo'}).waitFor();verify(page.url().endsWith('/login'),'logout returns login');
+await signIn('b@example.test','fixture-pass');await page.getByText('Private portal · Sample data only.').waitFor();const bScope=await page.locator('meta[name=agyan-portal-scope]').getAttribute('content');verify(aScope!==bScope,'B authenticated distinct storage scope');verify(await page.getByText('No properties added yet').isVisible(),'B cannot load A sample data through app');
+await page.getByRole('button',{name:'Sign out'}).click();await page.getByRole('heading',{name:'Property Comparison · Private demo'}).waitFor();await signIn('a@example.test','fixture-pass');await page.getByRole('heading',{name:'Sample Apartment B'}).waitFor();verify(await page.getByRole('heading',{name:'Sample Apartment A'}).isVisible(),'A saved sample restored on re-login');
+f.state.active=false;await page.reload();await page.getByRole('heading',{name:'Property Comparison · Private demo'}).waitFor();verify(page.url().endsWith('/login'),'revoked membership denied on reload');verify(foreign===0,'no browser external requests');verify(errors.length===0,'no browser errors');await ctx.close();console.log(checks+' browser checks; '+calls+' isolated Worker requests');}finally{await browser.close();server.close()}

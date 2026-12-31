@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Scale, Calculator, Trash2, Share2, Check, BrainCircuit } from 'lucide-react';
 import { emptyProperty, type Property } from '@/types';
-import { DEMO_MODE } from '@/lib/demoMode';
+import { DEMO_MODE, PORTAL_MODE } from '@/lib/demoMode';
 import DemoChecklist from '@/components/DemoChecklist';
 import { loadProperties, saveProperties, saveImportedProperties } from '@/lib/storage';
 import PropertyCard from '@/components/PropertyCard';
@@ -136,7 +136,7 @@ export default function App() {
       </header>
 
       <main>
-        {DEMO_MODE && <aside className="no-print mx-auto mt-3 max-w-5xl px-4"><p className="rounded-xl border border-gold-300 bg-gold-50 p-3 text-sm text-navy-900"><strong>Client demo · Sample data only.</strong> Calculations and saved samples stay in this browser. Live analysis is off. Do not enter or import confidential property details.</p></aside>}
+        {DEMO_MODE && <aside className="no-print mx-auto mt-3 max-w-5xl px-4"><p className="rounded-xl border border-gold-300 bg-gold-50 p-3 text-sm text-navy-900"><strong>{PORTAL_MODE ? 'Private portal · Sample data only.' : 'Client demo · Sample data only.'}</strong> Calculations and saved samples stay in this browser. Live analysis is off. Do not enter or import confidential property details.</p></aside>}
         {storageError && (
           <div className="mx-auto mt-3 max-w-5xl px-4">
             <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
