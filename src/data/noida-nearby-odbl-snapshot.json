@@ -1,0 +1,58 @@
+{
+  "places": [
+    {
+      "key": "node/4849443432",
+      "name": "NSEZ",
+      "category": "Metro stations",
+      "pin": {
+        "lat": 28.5324041,
+        "lng": 77.3947544
+      },
+      "type": "node",
+      "id": 4849443432
+    },
+    {
+      "key": "node/7020925886",
+      "name": "Yatharth Hospital, Gautam Buddha Nagar",
+      "category": "Hospitals",
+      "pin": {
+        "lat": 28.5321788,
+        "lng": 77.384381
+      },
+      "type": "node",
+      "id": 7020925886
+    },
+    {
+      "key": "node/7027683547",
+      "name": "Ganpati Hospitaland Maternity Centre",
+      "category": "Hospitals",
+      "pin": {
+        "lat": 28.5429868,
+        "lng": 77.3857208
+      },
+      "type": "node",
+      "id": 7027683547
+    }
+  ],
+  "sourceDate": "2026-12-31T11:30:20.000Z",
+  "retrieved": "2026-12-31T11:31:36.814Z",
+  "coverage": "School, hospital, marketplace and railway station tagged subway only. Supermarket and alternate subway tagging not requested in cached probe.",
+  "license": "ODbL 1.0",
+  "source": "https://www.openstreetmap.org/copyright",
+  "pins": [
+    {
+      "index": 0,
+      "pin": {
+        "lat": 28.5355,
+        "lng": 77.391
+      }
+    },
+    {
+      "index": 1,
+      "pin": {
+        "lat": 28.5525,
+        "lng": 77.41
+      }
+    }
+  ]
+}
