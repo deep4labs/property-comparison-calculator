@@ -2,7 +2,7 @@ name: Project checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging/property-intelligence-v3-20261231]
   pull_request:
   workflow_dispatch:
 
@@ -57,3 +57,30 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+
+  intelligence-preview:
+    # Isolated staging check only: no external property provider or live records.
+    if: github.ref == 'refs/heads/staging/property-intelligence-v3-20261231'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: V3 logic and evidence regressions
+        run: |
+          node --experimental-strip-types tests/rental-evidence.test.mjs
+          node --experimental-strip-types tests/rera-reference.test.mjs
+          node --experimental-strip-types tests/property-intelligence.test.mjs
+          node --experimental-strip-types tests/nearby-infrastructure.test.mjs
+          node --experimental-strip-types tests/buyer-decision.test.mjs
+      - name: Build isolated V3
+        run: npm run build -- --mode intelligence --outDir dist-intelligence
+      - name: Install Chromium preview tooling
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Phone and desktop V3 controls
+        run: node --experimental-strip-types tests/property-intelligence-browser.test.mjs

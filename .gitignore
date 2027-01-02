@@ -23,3 +23,7 @@ dist-ssr
 .env
 
 dist-portal
+
+# Disposable V3 review builds
+dist-intelligence/
+node_modules-failed-qa/
