@@ -14,3 +14,7 @@ Existing branch baseline `b08fd7e2553d37c1c00a5fa81439580f2d3b65ce`; V2 public a
 
 ## Local verification
 Fresh exact branch checkout; package lock matches earlier verified dependency tree (fresh npm cache permission install failed, reused identical lock-matched dependencies). Typecheck/build passed; lint passed after replacing legacy control regex with equivalent explicit character check. Logic: 19 rental, 12 RERA, 16 location, 15 nearby, 11 buyer-decision tests passed. Staging Chromium CI pending; no claim of live mobile or physical GPS until verified.
+
+## Chromium and India-date follow-up
+Runner pin fix `07ca0d62894557824425cac4dad13c6dbe5e76a2`, [CI 53259124556](https://github.com/deep4labs/property-comparison-calculator/actions/runs/53259124556) succeeded: 112 browser assertions across 360/390/412/1440, 73 logic checks, original EMI/typecheck/lint/default build PASS. Browser location is simulated; provider tiles mocked (no physical device evidence).
+India-local date boundary review: use Asia/Kolkata calendar date consistently in rent observation and legal date validation/UI, including 18:29:59/18:30:00 UTC midnight and 90/91-day rental age checks. 25 rental checks now pass, 12 RERA checks pass, typecheck, lint and V3 build PASS locally. Re-run the complete existing CI on this new exact revision before publishing. No physical Android GPS, title or actual rental transaction facts claimed.

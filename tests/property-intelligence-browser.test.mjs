@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {indiaToday} from '../src/lib/rentalEvidence.ts';
 import {readFile} from 'node:fs/promises';import {resolve,extname,sep} from 'node:path';import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const origin='https://property-v3-qa.invalid',root=resolve('dist-intelligence');
@@ -63,7 +64,7 @@ check(await rental.getByText('Median ₹24,000/month',{exact:false}).isVisible()
 check(await rental.getByText('FICTIONAL demo comparables',{exact:false}).isVisible(),'fictional evidence unmistakable '+width);
 check(await page.getByRole('region',{name:'Rental evidence property 2'}).getByText('Median ₹24,000/month',{exact:false}).count()===0,'rental evidence isolated to property '+width);
 await rental.getByRole('button',{name:'Clear rent evidence'}).click();
-for(let k=1;k<=3;k++){await rental.getByRole('button',{name:'Add rental observation'}).click();await rental.getByLabel('Comparable rent '+k).fill(String(20000+k*2000));await rental.getByLabel('Rent observed date '+k).fill(new Date().toISOString().slice(0,10));await rental.getByLabel('Rent source reference '+k).fill('QA distinct '+k);await rental.getByRole('checkbox',{name:'Same locality, comparable unit, distinct dwelling confirmed by me'}).nth(k-1).check();}
+for(let k=1;k<=3;k++){await rental.getByRole('button',{name:'Add rental observation'}).click();await rental.getByLabel('Comparable rent '+k).fill(String(20000+k*2000));await rental.getByLabel('Rent observed date '+k).fill(indiaToday());await rental.getByLabel('Rent source reference '+k).fill('QA distinct '+k);await rental.getByRole('checkbox',{name:'Same locality, comparable unit, distinct dwelling confirmed by me'}).nth(k-1).check();}
 check(await rental.getByText('Median ₹24,000/month',{exact:false}).isVisible(),'buyer-entered comparison median '+width);
 await rental.getByLabel('Rent source reference 3').fill('QA distinct 1');
 check(await rental.getByText('Insufficient evidence',{exact:false}).count()===2,'duplicate source blocks median '+width);

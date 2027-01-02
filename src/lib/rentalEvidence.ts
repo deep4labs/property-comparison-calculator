@@ -8,15 +8,21 @@ export const RENT_MARKET_SOURCES = [
   {name:'Magicbricks published rental research',url:'https://property.magicbricks.com/microsite/research-insights/rental-index/index.html',note:'Published platform-based market trends. Check period, geography and methodology; not signed lease evidence.'}
 ] as const;
 const DAY=86400000;
+/** Indian calendar date for local records, independent of browser/CI timezone. */
+export function indiaToday(now:Date=new Date()):string {
+  const parts=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const value=(kind:string)=>parts.find(part=>part.type===kind)?.value??'';
+  return value('year')+'-'+value('month')+'-'+value('day');
+}
 export function dateOnly(value:string):number|null {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
   const date=new Date(value+'T00:00:00.000Z');
   return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?date.getTime():null;
 }
-export function isReviewedDate(value:string,today=new Date().toISOString().slice(0,10)){
+export function isReviewedDate(value:string,today=indiaToday()){
   const date=dateOnly(value),now=dateOnly(today);return date!==null&&now!==null&&date<=now;
 }
-export function summarizeRents(rows:RentObservation[],kind:RentKind,today=new Date().toISOString().slice(0,10)){
+export function summarizeRents(rows:RentObservation[],kind:RentKind,today=indiaToday()){
   const now=dateOnly(today); const seen=new Set<string>(); const amounts:number[]=[];
   let excluded=0;
   for(const row of rows.filter(r=>r.kind===kind)){

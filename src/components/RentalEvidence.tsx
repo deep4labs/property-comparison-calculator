@@ -2,12 +2,12 @@ import {useState} from 'react';
 import type {Property} from '@/types';
 import {investmentMetrics} from '@/lib/buyerDecision';
 import {formatCurrency} from '@/lib/format';
-import {MAX_AGE_DAYS,MIN_COMPARABLES,RENT_MARKET_SOURCES,summarizeRents,type RentKind,type RentObservation} from '@/lib/rentalEvidence';
+import {indiaToday,MAX_AGE_DAYS,MIN_COMPARABLES,RENT_MARKET_SOURCES,summarizeRents,type RentKind,type RentObservation} from '@/lib/rentalEvidence';
 
 const blank=():RentObservation=>({id:crypto.randomUUID(),kind:'asking',rent:'',observedOn:'',reference:'',comparable:false});
 export default function RentalEvidence({property,index,pinKey}:{property:Property;index:number;pinKey:string}){
  const [rows,setRows]=useState<RentObservation[]>([]),[synthetic,setSynthetic]=useState(false);
- const today=new Date().toISOString().slice(0,10);
+ const today=indiaToday();
  const pct=(v:number|null|undefined)=>v===null||v===undefined||!Number.isFinite(v)?'Unknown':v.toFixed(2)+'%';
  const patch=(id:string,val:Partial<RentObservation>)=>setRows(items=>items.map(item=>item.id===id?{...item,...val}:item));
  const reset=()=>{setRows([]);setSynthetic(false)};

@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
-import {dateOnly,isReviewedDate,summarizeRents,RENT_MARKET_SOURCES} from '../src/lib/rentalEvidence.ts';
+import {dateOnly,indiaToday,isReviewedDate,summarizeRents,RENT_MARKET_SOURCES} from '../src/lib/rentalEvidence.ts';
 const today='2027-01-02';
 let n=0;
 const check=(v,label)=>{assert.ok(v,label);console.log('PASS '+label);n++};
 const obs=(id,rent,extra={})=>({id,kind:'asking',rent:String(rent),observedOn:'2026-12-31',reference:'qa-unit-'+id,comparable:true,...extra});
+check(indiaToday(new Date('2027-01-01T18:29:59Z'))==='2027-01-01','IST before midnight');
+check(indiaToday(new Date('2027-01-01T18:30:00Z'))==='2027-01-02','IST local midnight, independent of UTC');
+check(isReviewedDate('2027-01-02',indiaToday(new Date('2027-01-01T18:30:00Z'))),'valid local review on IST midnight');
+check(!isReviewedDate('2027-01-02',indiaToday(new Date('2027-01-01T18:29:59Z'))),'future date before IST midnight denied');
 check(dateOnly('2026-02-31')===null&&dateOnly('2026-13-01')===null,'invalid calendar dates rejected');
 check(!isReviewedDate('2027-01-03',today)&&isReviewedDate(today,today),'legal review date cannot be future');
 check(summarizeRents([obs('a',10),obs('b',20)],'asking',today).median===null,'less than three distinct units produces no estimate');
@@ -20,5 +24,7 @@ check(summarizeRents([r[0],r[1],obs('bad-date',40000,{observedOn:'2026-12-32'})]
 check(summarizeRents([r[0],r[1],obs('unconfirmed',40000,{comparable:false})],'asking',today).median===null,'unconfirmed unit excluded');
 for(const price of ['0','-1','Infinity','NaN','', '100000001'])check(summarizeRents([...r,obs('invalid',price)],'asking',today).count===3,'invalid rent rejected '+price);
 check(summarizeRents([...r,obs('empty',20000,{reference:' '})],'asking',today).count===3,'absent source excluded');
+check(summarizeRents([obs('a',20000,{observedOn:'2026-10-04'}),obs('b',22000),obs('c',24000)],'asking',today).count===3,'exact 90-day boundary accepted');
+check(summarizeRents([obs('a',20000,{observedOn:'2026-10-03'}),obs('b',22000),obs('c',24000)],'asking',today).count===2,'91-day observation rejected');
 check(RENT_MARKET_SOURCES.every(s=>s.url.startsWith('https://')&&s.note),'source links dated context only, no endpoint');
 console.log(n+' rental evidence checks passed');
